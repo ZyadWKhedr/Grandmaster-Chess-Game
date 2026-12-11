@@ -4,7 +4,9 @@ import 'package:flutter_riverpod/legacy.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 final sharedPreferencesProvider = Provider<SharedPreferences>((ref) {
-  throw UnimplementedError('Initialize SharedPreferences in bootstrap() and override this provider');
+  throw UnimplementedError(
+    'Initialize SharedPreferences in bootstrap() and override this provider',
+  );
 });
 
 class ThemeNotifier extends StateNotifier<ThemeMode> {
@@ -23,6 +25,12 @@ class ThemeNotifier extends StateNotifier<ThemeMode> {
         orElse: () => ThemeMode.system,
       );
     }
+  }
+
+  void toggleTheme(Brightness currentBrightness) {
+    state = currentBrightness == Brightness.dark
+        ? ThemeMode.light
+        : ThemeMode.dark;
   }
 
   @override

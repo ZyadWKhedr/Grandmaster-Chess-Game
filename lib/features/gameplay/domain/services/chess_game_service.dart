@@ -5,6 +5,7 @@ import 'package:grandmaster_chess/features/gameplay/domain/entities/move.dart';
 import 'package:grandmaster_chess/features/gameplay/domain/entities/piece.dart';
 import 'package:grandmaster_chess/features/gameplay/domain/entities/square_position.dart';
 import 'package:grandmaster_chess/features/gameplay/domain/services/move_validator.dart';
+import 'package:grandmaster_chess/features/gameplay/domain/services/game_analyzer_service.dart';
 import 'package:grandmaster_chess/features/ai/domain/services/ai/chess_ai_service.dart';
 import 'package:grandmaster_chess/features/ai/domain/services/ai_trash_talk_service.dart';
 
@@ -14,6 +15,7 @@ class ChessGameService {
   final MoveValidator _validator;
   final ChessAIService _aiService;
   final AiTrashTalkService _trashTalkService;
+  final GameAnalyzerService _analyzer = GameAnalyzerService();
 
   ChessGameService(this._validator, this._aiService, this._trashTalkService);
 
@@ -48,16 +50,21 @@ class ChessGameService {
   }
 
   GameState applyMove(GameState state, Move move) {
-    // Capture evaluation BEFORE the move for move analysis.
-    final evalBefore = _aiService.evaluateBoardStateWithRights(
-      state.board,
-      state.turn,  // FIX: Use actual moving player
-      canCastleWKS: state.canCastleWhiteKingSide,
-      canCastleWQS: state.canCastleWhiteQueenSide,
-      canCastleBKS: state.canCastleBlackKingSide,
-      canCastleBQS: state.canCastleBlackQueenSide,
-      enPassantTarget: state.enPassantTarget,
-    );
+    final shouldAnalyze =
+        state.gameMode == GameMode.pvp || state.turn == state.playerColor;
+    final beforeResult = shouldAnalyze
+        ? _analyzer.evaluatePosition(
+            state.board,
+            state.turn,
+            canCastleWKS: state.canCastleWhiteKingSide,
+            canCastleWQS: state.canCastleWhiteQueenSide,
+            canCastleBKS: state.canCastleBlackKingSide,
+            canCastleBQS: state.canCastleBlackQueenSide,
+            enPassantTarget: state.enPassantTarget,
+          )
+        : null;
+    final evalBefore = beforeResult?.evaluation;
+    final bestMove = beforeResult?.bestMove;
     final movingPlayer = state.turn;
 
     final newSquares = state.board.squares
@@ -191,6 +198,7 @@ class ChessGameService {
       nextCastleBKS: nextCastleBKS,
       nextCastleBQS: nextCastleBQS,
       evalBefore: evalBefore,
+      bestMove: bestMove,
       movingPlayer: movingPlayer,
       isSacrifice: isSacrifice,
     );
@@ -200,15 +208,21 @@ class ChessGameService {
     final move = state.pendingPromotion;
     if (move == null) return state;
 
-    final evalBefore = _aiService.evaluateBoardStateWithRights(
-      state.board,
-      state.turn,  // FIX: Use actual moving player
-      canCastleWKS: state.canCastleWhiteKingSide,
-      canCastleWQS: state.canCastleWhiteQueenSide,
-      canCastleBKS: state.canCastleBlackKingSide,
-      canCastleBQS: state.canCastleBlackQueenSide,
-      enPassantTarget: state.enPassantTarget,
-    );
+    final shouldAnalyze =
+        state.gameMode == GameMode.pvp || state.turn == state.playerColor;
+    final beforeResult = shouldAnalyze
+        ? _analyzer.evaluatePosition(
+            state.board,
+            state.turn,
+            canCastleWKS: state.canCastleWhiteKingSide,
+            canCastleWQS: state.canCastleWhiteQueenSide,
+            canCastleBKS: state.canCastleBlackKingSide,
+            canCastleBQS: state.canCastleBlackQueenSide,
+            enPassantTarget: state.enPassantTarget,
+          )
+        : null;
+    final evalBefore = beforeResult?.evaluation;
+    final bestMove = beforeResult?.bestMove;
     final movingPlayer = state.turn;
 
     final newSquares = state.board.squares
@@ -247,6 +261,7 @@ class ChessGameService {
       nextCastleBKS: state.canCastleBlackKingSide,
       nextCastleBQS: state.canCastleBlackQueenSide,
       evalBefore: evalBefore,
+      bestMove: bestMove,
       movingPlayer: movingPlayer,
       isSacrifice: false,
     );
@@ -264,6 +279,7 @@ class ChessGameService {
     required bool nextCastleBKS,
     required bool nextCastleBQS,
     int? evalBefore,
+    Move? bestMove,
     PieceColor? movingPlayer,
     bool isSacrifice = false,
   }) {
@@ -304,28 +320,6 @@ class ChessGameService {
     final nextMoveHistory = List<String>.from(state.moveHistory)
       ..add(positionKey);
 
-    // --- AI CHAT LOGIC (IMPROVED) ---
-    String? aiMessage;
-    if (state.gameMode == GameMode.pva && nextTurn == state.playerColor) {
-      final aiColor = state.playerColor == PieceColor.white
-          ? PieceColor.black
-          : PieceColor.white;
-      final prevEval = _aiService.evaluateBoardState(state.board, aiColor);
-      final currEval = _aiService.evaluateBoardState(nextBoard, aiColor);
-      final diff = currEval - prevEval;
-
-      // Higher thresholds to reduce spam
-      if (diff > 250) {
-        aiMessage = _trashTalkService.getComment(SarcasmType.userBlunder);
-      } else if (diff < -200) {
-        aiMessage = _trashTalkService.getComment(SarcasmType.userGoodMove);
-      } else if (currEval > 700 && state.moveRecords.length > 20) {
-        aiMessage = _trashTalkService.getComment(SarcasmType.aiWinning);
-      } else if (currEval < -700 && state.moveRecords.length > 20) {
-        aiMessage = _trashTalkService.getComment(SarcasmType.aiLosing);
-      }
-    }
-
     final status = _calculateStatus(
       nextBoard,
       nextTurn,
@@ -338,26 +332,73 @@ class ChessGameService {
       nextPositionCounts[positionKey] ?? 0,
     );
 
-    // --- MOVE RECORD (SIMPLIFIED DELTA) ---
+    // --- AI CHAT LOGIC (CONTEXT-AWARE) ---
+    String? aiMessage;
+    if (state.gameMode == GameMode.pva && nextTurn == state.playerColor) {
+      final aiColor = state.playerColor == PieceColor.white
+          ? PieceColor.black
+          : PieceColor.white;
+      final prevEval = _aiService.evaluateBoardState(state.board, aiColor);
+      final currEval = _aiService.evaluateBoardState(nextBoard, aiColor);
+      final diff = currEval - prevEval;
+      final botCaptured =
+          (newWhiteCaptured.length + newBlackCaptured.length) >
+          (state.whiteCaptured.length + state.blackCaptured.length);
+
+      if (status == GameStatus.check ||
+          status == GameStatus.checkmate ||
+          botCaptured) {
+        aiMessage =
+            _trashTalkService.getComment(SarcasmType.botCaptureOrCheck);
+      } else if (diff > 250) {
+        aiMessage = _trashTalkService.getComment(SarcasmType.userBlunder);
+      } else if (diff < -200) {
+        aiMessage = _trashTalkService.getComment(SarcasmType.userGoodMove);
+      } else if (currEval > 700 && state.moveRecords.length > 20) {
+        aiMessage = _trashTalkService.getComment(SarcasmType.aiWinning);
+      } else if (currEval < -700 && state.moveRecords.length > 20) {
+        aiMessage = _trashTalkService.getComment(SarcasmType.aiLosing);
+      } else if (state.moveRecords.length <= 4) {
+        aiMessage = _trashTalkService.getComment(SarcasmType.openingOrDelay);
+      }
+    }
+
+    // --- MOVE RECORD (WHITE-NORMALIZED -> PLAYER-PERSPECTIVE) ---
     List<MoveRecord> nextMoveRecords = List<MoveRecord>.from(state.moveRecords);
     if (evalBefore != null && movingPlayer != null) {
-      final evalAfter = _aiService.evaluateBoardStateWithRights(
-        nextBoard,
-        movingPlayer,
-        canCastleWKS: nextCastleWKS,
-        canCastleWQS: nextCastleWQS,
-        canCastleBKS: nextCastleBKS,
-        canCastleBQS: nextCastleBQS,
-        enPassantTarget: nextEnPassantTarget,
-      );
-      // FIX: Simplified delta calculation
-      final delta = evalAfter - evalBefore;
+      final int evalAfter;
+      if (status == GameStatus.checkmate) {
+        evalAfter = 10000;
+      } else if (status == GameStatus.draw) {
+        evalAfter = 0;
+      } else {
+        evalAfter = _analyzer.evaluateForPlayer(
+          nextBoard,
+          playerColor: movingPlayer,
+          turn: nextTurn,
+          canCastleWKS: nextCastleWKS,
+          canCastleWQS: nextCastleWQS,
+          canCastleBKS: nextCastleBKS,
+          canCastleBQS: nextCastleBQS,
+          enPassantTarget: nextEnPassantTarget,
+        );
+      }
+
+      final matDelta = _materialBalance(nextBoard, movingPlayer) -
+          _materialBalance(state.board, movingPlayer);
+
       nextMoveRecords.add(MoveRecord(
         move: move,
+        bestMove: bestMove,
         player: movingPlayer,
-        quality: MoveRecord.classify(delta, isSacrifice: isSacrifice),
+        quality: MoveRecord.classify(
+          evalBefore,
+          evalAfter,
+          materialDelta: matDelta,
+        ),
         evalBefore: evalBefore,
         evalAfter: evalAfter,
+        materialDelta: matDelta,
         isSacrifice: isSacrifice,
       ));
     }
@@ -497,6 +538,19 @@ class ChessGameService {
     final moving = _pieceValue(movingPiece.type);
     final captured = _pieceValue(capturedPiece.type);
     return (moving - captured) >= 300;
+  }
+
+  int _materialBalance(Board board, PieceColor color) {
+    int total = 0;
+    for (int r = 0; r < 8; r++) {
+      for (int c = 0; c < 8; c++) {
+        final p = board.pieceAt(r, c);
+        if (p == null || p.type == PieceType.king) continue;
+        final val = _pieceValue(p.type);
+        total += p.color == color ? val : -val;
+      }
+    }
+    return total;
   }
 
   int _pieceValue(PieceType type) {

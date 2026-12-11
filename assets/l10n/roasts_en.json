@@ -1,0 +1,22 @@
+{
+  "playerBlunder": [
+    "Did your finger slip, or was that intentional?",
+    "Bold strategy—giving away pieces for free.",
+    "Even a random number generator wouldn't play that."
+  ],
+  "botCapture": [
+    "You're just a bug in my system.",
+    "I calculated that 12 moves ago.",
+    "Nice piece. Mind if I keep it?"
+  ],
+  "botCheck": [
+    "Check. Need a moment to rethink your life choices?",
+    "Knock knock. It is check.",
+    "Your king looks a little nervous over there."
+  ],
+  "gameOverWin": [
+    "Checkmate. Resistance is mathematically futile.",
+    "This is starting to look like a tutorial match.",
+    "GG. Better luck next game!"
+  ]
+}

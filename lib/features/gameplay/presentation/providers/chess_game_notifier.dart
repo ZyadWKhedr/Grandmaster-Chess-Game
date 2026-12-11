@@ -1,6 +1,11 @@
 import 'dart:async';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
+import 'package:grandmaster_chess/core/services/sound_service.dart';
+import 'package:grandmaster_chess/features/ai/data/repositories/localized_roast_repository.dart';
+import 'package:grandmaster_chess/features/ai/presentation/providers/bot_roast_provider.dart';
+import 'package:grandmaster_chess/features/lan/presentation/providers/lan_match_provider.dart';
 import 'package:grandmaster_chess/features/gameplay/domain/entities/move.dart';
 import 'package:grandmaster_chess/features/gameplay/domain/entities/piece.dart';
 import 'package:grandmaster_chess/features/gameplay/domain/entities/square_position.dart';
@@ -11,9 +16,13 @@ import 'package:grandmaster_chess/features/gameplay/domain/services/chess_game_s
 import 'package:grandmaster_chess/features/gameplay/presentation/providers/game_state.dart';
 
 class ChessGameNotifier extends StateNotifier<GameState> {
-  ChessGameNotifier() : super(GameState.initial());
+  ChessGameNotifier([this._soundService, this._ref]) : super(GameState.initial());
+
+  final SoundService? _soundService;
+  final Ref? _ref;
 
   Timer? _gameTimer;
+  Timer? _roastTimer;
   final List<GameState> _stateHistory = [];
 
   final ChessAIService _aiService = ChessAIService();
@@ -28,14 +37,17 @@ class ChessGameNotifier extends StateNotifier<GameState> {
     PieceColor playerColor = PieceColor.white,
     Difficulty difficulty = Difficulty.intermediate,
     Duration? maxTime,
+    Duration timeIncrement = Duration.zero,
   }) {
     _gameTimer?.cancel();
+    _roastTimer?.cancel();
     _stateHistory.clear();
     state = GameState.initial(
       mode: mode,
       playerColor: playerColor,
       difficulty: difficulty,
       maxTime: maxTime,
+      timeIncrement: timeIncrement,
     );
 
     if (maxTime != null) {
@@ -90,7 +102,8 @@ class ChessGameNotifier extends StateNotifier<GameState> {
       return;
     }
 
-    if (state.gameMode == GameMode.pva && state.turn != state.playerColor) {
+    if ((state.gameMode == GameMode.pva || state.gameMode == GameMode.lan) &&
+        state.turn != state.playerColor) {
       return;
     }
 
@@ -119,7 +132,8 @@ class ChessGameNotifier extends StateNotifier<GameState> {
       return;
     }
 
-    if (state.gameMode == GameMode.pva && state.turn != state.playerColor) {
+    if ((state.gameMode == GameMode.pva || state.gameMode == GameMode.lan) &&
+        state.turn != state.playerColor) {
       return;
     }
 
@@ -143,36 +157,244 @@ class ChessGameNotifier extends StateNotifier<GameState> {
 
   void promotePiece(PieceType type) {
     var newState = _gameService.promotePiece(state, type);
-    newState = newState.copyWith(isThinking: false);
+    final nextFlipped =
+        (newState.gameMode == GameMode.pvp && !state.isTabletopMode)
+            ? (newState.turn == PieceColor.black)
+            : state.isBoardFlipped;
+    newState = newState.copyWith(
+      isThinking: false,
+      hintMove: () => null,
+      isBoardFlipped: nextFlipped,
+      isTabletopMode: state.isTabletopMode,
+    );
     _handleStateUpdates(newState);
+  }
+
+  bool get canUndo => state.gameMode == GameMode.pva
+      ? _stateHistory.length >= 2
+      : _stateHistory.isNotEmpty;
+
+  void toggleFlipBoard() {
+    state = state.copyWith(isBoardFlipped: !state.isBoardFlipped);
+  }
+
+  void toggleTabletopMode() {
+    final nextTabletop = !state.isTabletopMode;
+    state = state.copyWith(
+      isTabletopMode: nextTabletop,
+      isBoardFlipped:
+          nextTabletop ? false : (state.turn == PieceColor.black),
+    );
+  }
+
+  void requestHint() {
+    if (state.isThinking ||
+        state.status == GameStatus.checkmate ||
+        state.status == GameStatus.draw ||
+        state.status == GameStatus.timeout) {
+      return;
+    }
+    if ((state.gameMode == GameMode.pva || state.gameMode == GameMode.lan) &&
+        state.turn != state.playerColor) {
+      return;
+    }
+    final bestMove = _aiService.findBestMove(state);
+    if (bestMove != null) {
+      state = state.copyWith(hintMove: () => bestMove);
+    }
+  }
+
+  void resign() {
+    if (state.status == GameStatus.checkmate ||
+        state.status == GameStatus.draw ||
+        state.status == GameStatus.timeout) {
+      return;
+    }
+    _gameTimer?.cancel();
+    final losingTurn =
+        (state.gameMode == GameMode.pva || state.gameMode == GameMode.lan)
+            ? state.playerColor
+            : state.turn;
+    if (state.gameMode == GameMode.lan) {
+      _ref?.read(lanMatchProvider.notifier).sendResign();
+    }
+    state = state.copyWith(
+      turn: losingTurn,
+      status: GameStatus.checkmate,
+      selected: () => null,
+      possibleMoves: [],
+      hintMove: () => null,
+    );
+    _soundService?.playGameEnd();
+  }
+
+  void offerDraw() {
+    if (state.status == GameStatus.checkmate ||
+        state.status == GameStatus.draw ||
+        state.status == GameStatus.timeout) {
+      return;
+    }
+    _gameTimer?.cancel();
+    state = state.copyWith(
+      status: GameStatus.draw,
+      selected: () => null,
+      possibleMoves: [],
+      hintMove: () => null,
+    );
+    _soundService?.playGameEnd();
   }
 
   void _applyMove(Move move) {
     _stateHistory.add(state); // save snapshot before move
     var newState = _gameService.applyMove(state, move);
-    newState = newState.copyWith(isThinking: false);
+    final nextFlipped =
+        (newState.gameMode == GameMode.pvp && !state.isTabletopMode)
+            ? (newState.turn == PieceColor.black)
+            : state.isBoardFlipped;
+    newState = newState.copyWith(
+      isThinking: false,
+      hintMove: () => null,
+      isBoardFlipped: nextFlipped,
+      isTabletopMode: state.isTabletopMode,
+    );
+    _handleStateUpdates(newState);
+    if (state.gameMode == GameMode.lan && newState.pendingPromotion == null) {
+      _ref?.read(lanMatchProvider.notifier).sendMove(
+            move,
+            whiteMs: state.whiteTime?.inMilliseconds,
+            blackMs: state.blackTime?.inMilliseconds,
+          );
+    }
+  }
+
+  void applyRemoteMove(
+    Move move, {
+    PieceType? promotion,
+    int? whiteMs,
+    int? blackMs,
+  }) {
+    _stateHistory.add(state);
+    var newState = _gameService.applyMove(state, move);
+    if (promotion != null && newState.pendingPromotion != null) {
+      newState = _gameService.promotePiece(newState, promotion);
+    }
+    newState = newState.copyWith(
+      isThinking: false,
+      hintMove: () => null,
+      whiteTime: whiteMs != null ? Duration(milliseconds: whiteMs) : null,
+      blackTime: blackMs != null ? Duration(milliseconds: blackMs) : null,
+    );
     _handleStateUpdates(newState);
   }
 
+  void applyRemoteUndo() {
+    if (_stateHistory.isNotEmpty) {
+      state = _stateHistory.removeLast().copyWith(
+            hintMove: () => null,
+            isBoardFlipped: state.isBoardFlipped,
+          );
+    }
+  }
+
+  void applyRemoteResign(PieceColor resigningColor) {
+    _gameTimer?.cancel();
+    state = state.copyWith(
+      turn: resigningColor,
+      status: GameStatus.checkmate,
+      selected: () => null,
+      possibleMoves: [],
+    );
+    _soundService?.playGameEnd();
+  }
+
   void undoMove() {
+    if (state.gameMode == GameMode.lan) {
+      _ref?.read(lanMatchProvider.notifier).requestUndo();
+      return;
+    }
     if (state.gameMode == GameMode.pva) {
       // In PvA, undo both the AI move and the player move
       if (_stateHistory.length >= 2) {
         _stateHistory.removeLast(); // remove AI's move snapshot
-        state = _stateHistory.removeLast(); // restore before player's move
+        state = _stateHistory.removeLast().copyWith(
+              hintMove: () => null,
+              isBoardFlipped: state.isBoardFlipped,
+              isTabletopMode: state.isTabletopMode,
+            );
       }
     } else {
       if (_stateHistory.isNotEmpty) {
-        state = _stateHistory.removeLast();
+        state = _stateHistory.removeLast().copyWith(
+              hintMove: () => null,
+              isBoardFlipped: state.isBoardFlipped,
+              isTabletopMode: state.isTabletopMode,
+            );
       }
     }
   }
 
   void _handleStateUpdates(GameState newState) {
-    if (newState.aiMessage != null) {
-      Future.delayed(const Duration(seconds: 4), () {
-        if (mounted) state = state.copyWith(clearMessage: true);
-      });
+    final prevCapturedCount =
+        state.whiteCaptured.length + state.blackCaptured.length;
+    final nextCapturedCount =
+        newState.whiteCaptured.length + newState.blackCaptured.length;
+    final isCapture = nextCapturedCount > prevCapturedCount;
+
+    if (newState.pendingPromotion == null) {
+      _playMoveSound(newState.status, isCapture: isCapture);
+
+      // Apply Fischer increment to the player who just completed a move
+      if (newState.maxTime != null &&
+          newState.timeIncrement > Duration.zero &&
+          newState.turn != state.turn) {
+        if (state.turn == PieceColor.white && newState.whiteTime != null) {
+          newState = newState.copyWith(
+            whiteTime: newState.whiteTime! + newState.timeIncrement,
+          );
+        } else if (state.turn == PieceColor.black &&
+            newState.blackTime != null) {
+          newState = newState.copyWith(
+            blackTime: newState.blackTime! + newState.timeIncrement,
+          );
+        }
+      }
+    }
+
+    final roastState = _ref?.read(botRoastProvider);
+    if (roastState != null && !roastState.isEnabled) {
+      _roastTimer?.cancel();
+      newState = newState.copyWith(clearMessage: true);
+    } else if (newState.aiMessage != null &&
+        newState.aiMessage != state.aiMessage) {
+      final trigger = newState.status == GameStatus.checkmate
+          ? RoastTrigger.gameOverWin
+          : newState.status == GameStatus.check
+              ? RoastTrigger.botCheck
+              : isCapture
+                  ? RoastTrigger.botCapture
+                  : RoastTrigger.playerBlunder;
+
+      // Clear raw English text until localized roast resolves (prevents 1-frame flash)
+      final ref = _ref;
+      if (ref != null && roastState != null) {
+        newState = newState.copyWith(clearMessage: true);
+        ref
+            .read(localizedRoastRepositoryProvider)
+            .getRoast(
+              languageCode: roastState.languageCode,
+              trigger: trigger,
+              customRoasts: roastState.activeCustomRoasts,
+            )
+            .then((localized) {
+          if (!mounted || localized == null) return;
+          HapticFeedback.lightImpact();
+          state = state.copyWith(aiMessage: localized);
+          _scheduleRoastClear();
+        });
+      } else {
+        HapticFeedback.lightImpact();
+        _scheduleRoastClear();
+      }
     }
 
     state = newState;
@@ -186,6 +408,32 @@ class ChessGameNotifier extends StateNotifier<GameState> {
 
     if (state.gameMode == GameMode.pva && state.turn != state.playerColor) {
       _makeAiMove();
+    }
+  }
+
+  void _scheduleRoastClear() {
+    _roastTimer?.cancel();
+    _roastTimer = Timer(const Duration(seconds: 6), () {
+      if (mounted) {
+        state = state.copyWith(clearMessage: true);
+      }
+    });
+  }
+
+  void _playMoveSound(GameStatus status, {required bool isCapture}) {
+    final sound = _soundService;
+    if (sound == null) return;
+
+    if (status == GameStatus.checkmate ||
+        status == GameStatus.draw ||
+        status == GameStatus.timeout) {
+      sound.playGameEnd();
+    } else if (status == GameStatus.check) {
+      sound.playCheck();
+    } else if (isCapture) {
+      sound.playCapture();
+    } else {
+      sound.playMove();
     }
   }
 
@@ -204,10 +452,11 @@ class ChessGameNotifier extends StateNotifier<GameState> {
   @override
   void dispose() {
     _gameTimer?.cancel();
+    _roastTimer?.cancel();
     super.dispose();
   }
 }
 
 final chessGameProvider = StateNotifierProvider<ChessGameNotifier, GameState>(
-  (ref) => ChessGameNotifier(),
+  (ref) => ChessGameNotifier(ref.read(soundServiceProvider), ref),
 );

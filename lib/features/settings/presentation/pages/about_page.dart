@@ -1,13 +1,15 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:grandmaster_chess/core/constants/app_links_config.dart';
+import 'package:grandmaster_chess/core/widgets/grandmaster_logo_widget.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class AboutPage extends StatelessWidget {
   const AboutPage({super.key});
 
   Future<void> _launchPortfolio() async {
-    final Uri url = Uri.parse('https://zyadwael-portfolio-flutter.lovable.app/');
+    final Uri url = Uri.parse(AppLinksConfig.aboutDeveloperUrl);
     if (!await launchUrl(url)) {
       debugPrint('Could not launch $url');
     }
@@ -27,7 +29,7 @@ class AboutPage extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               SizedBox(height: 40.h),
-              Icon(Icons.sports_esports_rounded, size: 80.sp, color: Theme.of(context).colorScheme.primary),
+              GrandmasterLogoWidget(size: 88.w),
               SizedBox(height: 20.h),
               Text(
                 'Grandmaster Chess',

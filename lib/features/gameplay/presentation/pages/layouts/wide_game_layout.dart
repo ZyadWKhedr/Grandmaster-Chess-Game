@@ -1,127 +1,72 @@
-import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:grandmaster_chess/features/gameplay/domain/entities/piece.dart';
 import 'package:grandmaster_chess/features/gameplay/presentation/providers/game_state.dart';
-import 'package:grandmaster_chess/features/gameplay/presentation/providers/chess_game_notifier.dart';
-import 'package:grandmaster_chess/features/gameplay/presentation/widgets/chessboard_widget.dart';
-import 'package:grandmaster_chess/features/gameplay/presentation/widgets/captured_pieces_widget.dart';
-import 'package:grandmaster_chess/features/gameplay/presentation/widgets/game_status_widget.dart';
-import 'package:grandmaster_chess/features/gameplay/presentation/widgets/game_timer_widget.dart';
+import 'package:grandmaster_chess/features/gameplay/presentation/widgets/captured_pieces_strip.dart';
+import 'package:grandmaster_chess/features/gameplay/presentation/widgets/chess_board_view.dart';
 import 'package:grandmaster_chess/features/gameplay/presentation/widgets/evaluation_bar_widget.dart';
+import 'package:grandmaster_chess/features/gameplay/presentation/widgets/match_bottom_toolbar.dart';
+import 'package:grandmaster_chess/features/gameplay/presentation/widgets/opponent_header_bar.dart';
+import 'package:grandmaster_chess/features/gameplay/presentation/widgets/player_header_bar.dart';
 
-class WideGameLayout extends ConsumerWidget {
+class WideGameLayout extends StatelessWidget {
   final GameState state;
 
   const WideGameLayout({super.key, required this.state});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final isFlipped = state.playerColor == PieceColor.black;
+  Widget build(BuildContext context) {
+    final isFlipped =
+        (state.playerColor == PieceColor.black) ^ state.isBoardFlipped;
+    final topColor = isFlipped ? PieceColor.white : PieceColor.black;
+    final bottomColor = isFlipped ? PieceColor.black : PieceColor.white;
+
     final topCaptured = isFlipped ? state.whiteCaptured : state.blackCaptured;
-    final bottomCaptured = isFlipped
-        ? state.blackCaptured
-        : state.whiteCaptured;
+    final bottomCaptured =
+        isFlipped ? state.blackCaptured : state.whiteCaptured;
+
+    final topScore = CapturedPiecesStrip.totalValue(topCaptured);
+    final bottomScore = CapturedPiecesStrip.totalValue(bottomCaptured);
+    final topAdvantage = topScore > bottomScore ? topScore - bottomScore : 0;
+    final bottomAdvantage =
+        bottomScore > topScore ? bottomScore - topScore : 0;
+
+    final opponentHeader = OpponentHeaderBar(
+      state: state,
+      topColor: topColor,
+      captured: topCaptured,
+      materialAdvantage: topAdvantage,
+    );
 
     return Column(
       children: [
-        if (state.isThinking) const LinearProgressIndicator(minHeight: 2),
-        GameStatusWidget(turn: state.turn, status: state.status),
         Expanded(
           child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: 40.w),
+            padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 8.h),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Expanded(
-                  flex: 1,
-                  child: Column(
-                    children: [
-                      GameTimerWidget(
-                        time: isFlipped ? state.whiteTime : state.blackTime,
-                        isActive:
-                            state.turn ==
-                            (isFlipped ? PieceColor.white : PieceColor.black),
-                        color: isFlipped ? PieceColor.white : PieceColor.black,
-                      ),
-                      const SizedBox(height: 10),
-                      Expanded(
-                        child: SingleChildScrollView(
-                          child: CapturedPiecesWidget(captured: topCaptured),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                SizedBox(width: 20.w),
-                // Evaluation Bar
                 Padding(
-                  padding: EdgeInsets.symmetric(vertical: 20.h),
-                  child: EvaluationBarWidget(isFlipped: false),
+                  padding: EdgeInsets.symmetric(vertical: 16.h),
+                  child: EvaluationBarWidget(isFlipped: isFlipped),
                 ),
-                SizedBox(width: 10.w),
-                // Center Chessboard and Actions Column
+                SizedBox(width: 16.w),
                 Expanded(
-                  flex: 3,
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      const AspectRatio(
-                        aspectRatio: 1,
-                        child: ChessBoardWidget(),
-                      ),
-                      SizedBox(height: 12.h),
-                      ElevatedButton.icon(
-                        icon: Icon(Icons.undo_rounded, size: 20.sp),
-                        label: Text(
-                          'undo_move'.tr().toUpperCase(),
-                          style: TextStyle(
-                            fontWeight: FontWeight.bold,
-                            letterSpacing: 1.1,
-                            fontSize: 13.sp,
-                          ),
-                        ),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: Theme.of(
-                            context,
-                          ).colorScheme.secondaryContainer,
-                          foregroundColor: Theme.of(
-                            context,
-                          ).colorScheme.onSecondaryContainer,
-                          elevation: 0,
-                          padding: EdgeInsets.symmetric(
-                            horizontal: 24.w,
-                            vertical: 10.h,
-                          ),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12.r),
-                          ),
-                        ),
-                        onPressed: () {
-                          ref.read(chessGameProvider.notifier).undoMove();
-                        },
-                      ),
-                    ],
-                  ),
-                ),
-                SizedBox(width: 20.w),
-                Expanded(
-                  flex: 1,
                   child: Column(
                     children: [
-                      GameTimerWidget(
-                        time: isFlipped ? state.blackTime : state.whiteTime,
-                        isActive:
-                            state.turn ==
-                            (isFlipped ? PieceColor.black : PieceColor.white),
-                        color: isFlipped ? PieceColor.black : PieceColor.white,
+                      if (state.gameMode == GameMode.pvp &&
+                          state.isTabletopMode)
+                        RotatedBox(quarterTurns: 2, child: opponentHeader)
+                      else
+                        opponentHeader,
+                      const Expanded(
+                        child: Center(child: ChessBoardView()),
                       ),
-                      const SizedBox(height: 10),
-                      Expanded(
-                        child: SingleChildScrollView(
-                          child: CapturedPiecesWidget(captured: bottomCaptured),
-                        ),
+                      PlayerHeaderBar(
+                        state: state,
+                        bottomColor: bottomColor,
+                        captured: bottomCaptured,
+                        materialAdvantage: bottomAdvantage,
                       ),
                     ],
                   ),
@@ -130,6 +75,7 @@ class WideGameLayout extends ConsumerWidget {
             ),
           ),
         ),
+        const MatchBottomToolbar(),
       ],
     );
   }

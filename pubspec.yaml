@@ -41,6 +41,18 @@ dependencies:
   easy_localization: ^3.0.8
   url_launcher: ^6.3.2
   shared_preferences: ^2.5.5
+  flutter_svg: ^2.5.1
+  audioplayers: ^6.8.1
+  chess: ^0.8.1
+  http: ^1.7.0
+  share_plus: ^13.3.1
+  app_links: ^7.2.2
+  webview_flutter: ^4.14.1
+  package_info_plus: ^10.2.2
+  bonsoir: ^7.1.6
+  network_info_plus: ^8.2.2
+  qr_flutter: ^4.1.0
+  mobile_scanner: ^7.0.1
 
 dev_dependencies:
   flutter_test:
@@ -57,7 +69,7 @@ dev_dependencies:
 flutter_launcher_icons:
   android: "launcher_icon"
   ios: true
-  image_path: "assets/images/logo_new1.png"
+  image_path: "assets/images/app_launcher_icon.png"
   min_sdk_android: 21
 
 # For information on the generic Dart part of this file, see the
@@ -74,6 +86,16 @@ flutter:
     - assets/images/
     - assets/fonts/
     - assets/translations/
+    - assets/pieces/cburnett/
+    - assets/pieces/merida/
+    - assets/pieces/maestro/
+    - assets/pieces/alpha/
+    - assets/pieces/pixel/
+    - assets/sounds/
+    - assets/puzzles/
+    - assets/l10n/
+    - assets/openings/
+    - assets/studies/
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images

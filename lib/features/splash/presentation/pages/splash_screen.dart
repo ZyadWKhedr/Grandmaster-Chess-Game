@@ -1,11 +1,15 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:grandmaster_chess/core/theme/app_colors.dart';
+import 'package:grandmaster_chess/core/widgets/grandmaster_logo_widget.dart';
+import 'package:grandmaster_chess/features/home/presentation/pages/chess_home_page.dart';
+import 'package:grandmaster_chess/features/settings/presentation/providers/theme_provider.dart';
 import 'package:grandmaster_chess/features/splash/presentation/providers/splash_notifier.dart';
 import 'package:grandmaster_chess/features/splash/presentation/providers/splash_state.dart';
-import 'package:grandmaster_chess/features/splash/presentation/widgets/splash_logo_widget.dart';
-import 'package:grandmaster_chess/features/splash/presentation/widgets/splash_title_widget.dart';
 import 'package:grandmaster_chess/features/splash/presentation/widgets/splash_loading_widget.dart';
-import 'package:grandmaster_chess/features/home/presentation/pages/chess_home_page.dart';
 
 class SplashScreen extends ConsumerStatefulWidget {
   const SplashScreen({super.key});
@@ -23,41 +27,31 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
   @override
   void initState() {
     super.initState();
-    _setupAnimations();
-  }
-
-  void _setupAnimations() {
     _animationController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 1500),
+      duration: const Duration(milliseconds: 650),
     );
-
-    _fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
+    _fadeAnimation = CurvedAnimation(
+      parent: _animationController,
+      curve: Curves.easeOut,
+    );
+    _scaleAnimation = Tween<double>(begin: 0.88, end: 1.0).animate(
       CurvedAnimation(
         parent: _animationController,
-        curve: const Interval(0.0, 0.5, curve: Curves.easeIn),
+        curve: Curves.easeOutCubic,
       ),
     );
-
-    _scaleAnimation = Tween<double>(begin: 0.8, end: 1.0).animate(
-      CurvedAnimation(
-        parent: _animationController,
-        curve: const Interval(0.0, 0.5, curve: Curves.easeOutBack),
-      ),
-    );
-
     _animationController.forward();
   }
 
   void _navigateToHome() {
     Navigator.of(context).pushReplacement(
       PageRouteBuilder(
-        pageBuilder: (context, animation, secondaryAnimation) =>
-            const ChessHomePage(),
-        transitionsBuilder: (context, animation, secondaryAnimation, child) {
+        pageBuilder: (_, __, ___) => const ChessHomePage(),
+        transitionsBuilder: (_, animation, __, child) {
           return FadeTransition(opacity: animation, child: child);
         },
-        transitionDuration: const Duration(milliseconds: 500),
+        transitionDuration: const Duration(milliseconds: 300),
       ),
     );
   }
@@ -70,48 +64,57 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
 
   @override
   Widget build(BuildContext context) {
+    ref.watch(themeProvider);
     final splashState = ref.watch(splashProvider);
+    final colors = context.appColors;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    // Listen for ready state and navigate
     ref.listen<SplashState>(splashProvider, (previous, next) {
       if (next.isReady && (previous == null || !previous.isReady)) {
         _navigateToHome();
       }
     });
 
-    final colorScheme = Theme.of(context).colorScheme;
-
-    return Scaffold(
-      body: Container(
-        width: double.infinity,
-        height: double.infinity,
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [
-              colorScheme.primaryContainer,
-              colorScheme.surface,
-              colorScheme.secondaryContainer,
-            ],
-          ),
-        ),
-        child: SafeArea(
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: isDark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
+      child: Scaffold(
+        backgroundColor: colors.backgroundPrimary,
+        body: SafeArea(
           child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const Spacer(flex: 2),
-              SplashLogoWidget(
-                fadeAnimation: _fadeAnimation,
-                scaleAnimation: _scaleAnimation,
-                animationController: _animationController,
+              const Spacer(),
+              FadeTransition(
+                opacity: _fadeAnimation,
+                child: ScaleTransition(
+                  scale: _scaleAnimation,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      GrandmasterLogoWidget(size: 88.w),
+                      SizedBox(height: 20.h),
+                      Text(
+                        'app_title'.tr(),
+                        style: TextStyle(
+                          fontSize: 26.sp,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: -0.5,
+                          color: colors.textPrimary,
+                        ),
+                      ),
+                      SizedBox(height: 6.h),
+                      Text(
+                        'app_tagline'.tr(),
+                        style: TextStyle(
+                          fontSize: 13.sp,
+                          fontWeight: FontWeight.w500,
+                          color: colors.textSecondary,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ),
-              const SizedBox(height: 40),
-              SplashTitleWidget(
-                fadeAnimation: _fadeAnimation,
-                animationController: _animationController,
-              ),
-              const Spacer(flex: 2),
+              const Spacer(),
               SplashLoadingWidget(message: splashState.loadingMessage),
             ],
           ),

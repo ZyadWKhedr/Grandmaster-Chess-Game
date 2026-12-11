@@ -4,6 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:grandmaster_chess/features/gameplay/domain/entities/piece.dart';
 import 'package:grandmaster_chess/features/gameplay/presentation/providers/chess_game_notifier.dart';
+import 'package:grandmaster_chess/features/settings/presentation/providers/board_appearance_provider.dart';
 
 import '../../../../core/extensions/piece_symbol.dart';
 
@@ -14,6 +15,9 @@ class PromotionDialog extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final pieceSetId = ref.watch(
+      boardAppearanceProvider.select((s) => s.selectedPieceSetId),
+    );
     return AlertDialog(
       title: Text('promote_pawn'.tr()),
       content: Row(
@@ -38,7 +42,7 @@ class PromotionDialog extends ConsumerWidget {
                 ),
                 borderRadius: BorderRadius.circular(8.r),
               ),
-              child: piece.render(fontSize: 40.sp),
+              child: piece.render(fontSize: 40.sp, pieceSetId: pieceSetId),
             ),
           );
         }).toList(),

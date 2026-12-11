@@ -1,8 +1,9 @@
 import 'dart:math';
-import 'package:easy_localization/easy_localization.dart';
 
 enum SarcasmType {
   userBlunder,
+  botCaptureOrCheck,
+  openingOrDelay,
   userGoodMove,
   aiWinning,
   aiLosing,
@@ -14,138 +15,91 @@ enum SarcasmType {
 class AiTrashTalkService {
   final Random _random = Random();
 
-  String getComment(SarcasmType type) {
-    final List<String> keys;
+  static const _blunderRoasts = [
+    'Did your finger slip, or was that intentional?',
+    'Bold strategy—giving away pieces for free.',
+    "Even a random number generator wouldn't play that.",
+    'I almost feel bad taking that. Almost.',
+    'Wait... did you mean to sacrifice that?',
+    'My evaluation bar just threw a party.',
+    'Are you playing anti-chess? Because you are winning.',
+    'Thank you for the generous donation.',
+    'That move deserves a moment of silence.',
+    'Plot twist: you are actually helping me win.',
+    'I checked 10 million lines and never saw that blunder.',
+    'Bold of you to play without looking at the board.',
+  ];
 
-    switch (type) {
-      case SarcasmType.userBlunder:
-        keys = [
-          'trash_user_blunder_1',
-          'trash_user_blunder_2',
-          'trash_user_blunder_3',
-          'trash_user_blunder_4',
-          'trash_user_blunder_5',
-          'trash_user_blunder_6',
-          'trash_user_blunder_7',
-          'trash_user_blunder_8',
-          'trash_user_blunder_9',
-          'trash_user_blunder_10',
-          'trash_user_blunder_11',
-          'trash_user_blunder_12',
-          'trash_user_blunder_13',
-          'trash_user_blunder_14',
-          'trash_user_blunder_15',
-          'trash_user_blunder_16',
-          'trash_user_blunder_17',
-          'trash_user_blunder_18',
-          'trash_user_blunder_19',
-          'trash_user_blunder_20',
-        ];
-        break;
-      case SarcasmType.userGoodMove:
-        keys = [
-          'trash_good_move_1',
-          'trash_good_move_2',
-          'trash_good_move_3',
-          'trash_good_move_4',
-          'trash_good_move_5',
-          'trash_good_move_6',
-          'trash_good_move_7',
-          'trash_good_move_8',
-          'trash_good_move_9',
-          'trash_good_move_10',
-          'trash_good_move_11',
-          'trash_good_move_12',
-          'trash_good_move_13',
-          'trash_good_move_14',
-          'trash_good_move_15',
-          'trash_good_move_16',
-          'trash_good_move_17',
-          'trash_good_move_18',
-        ];
-        break;
-      case SarcasmType.aiWinning:
-        keys = [
-          'trash_ai_winning_1',
-          'trash_ai_winning_2',
-          'trash_ai_winning_3',
-          'trash_ai_winning_4',
-          'trash_ai_winning_5',
-          'trash_ai_winning_6',
-          'trash_ai_winning_7',
-          'trash_ai_winning_8',
-          'trash_ai_winning_9',
-          'trash_ai_winning_10',
-          'trash_ai_winning_11',
-          'trash_ai_winning_12',
-          'trash_ai_winning_13',
-          'trash_ai_winning_14',
-          'trash_ai_winning_15',
-          'trash_ai_winning_16',
-        ];
-        break;
-      case SarcasmType.aiLosing:
-        keys = [
-          'trash_ai_losing_1',
-          'trash_ai_losing_2',
-          'trash_ai_losing_3',
-          'trash_ai_losing_4',
-          'trash_ai_losing_5',
-          'trash_ai_losing_6',
-          'trash_ai_losing_7',
-          'trash_ai_losing_8',
-          'trash_ai_losing_9',
-          'trash_ai_losing_10',
-          'trash_ai_losing_11',
-          'trash_ai_losing_12',
-          'trash_ai_losing_13',
-          'trash_ai_losing_14',
-          'trash_ai_losing_15',
-        ];
-        break;
-      case SarcasmType.check:
-        keys = [
-          'trash_check_1',
-          'trash_check_2',
-          'trash_check_3',
-          'trash_check_4',
-          'trash_check_5',
-          'trash_check_6',
-          'trash_check_7',
-          'trash_check_8',
-          'trash_check_9',
-          'trash_check_10',
-        ];
-        break;
-      case SarcasmType.draw:
-        keys = [
-          'trash_draw_1',
-          'trash_draw_2',
-          'trash_draw_3',
-          'trash_draw_4',
-          'trash_draw_5',
-          'trash_draw_6',
-          'trash_draw_7',
-          'trash_draw_8',
-        ];
-        break;
-      case SarcasmType.generic:
-        keys = [
-          'trash_generic_1',
-          'trash_generic_2',
-          'trash_generic_3',
-          'trash_generic_4',
-          'trash_generic_5',
-          'trash_generic_6',
-          'trash_generic_7',
-          'trash_generic_8',
-          'trash_generic_9',
-          'trash_generic_10',
-        ];
-        break;
-    }
+  static const _captureOrCheckRoasts = [
+    "You're just a bug in my system.",
+    'Check. Need a moment to rethink your life choices?',
+    'I calculated that 12 moves ago.',
+    'Nice piece. Mind if I keep it?',
+    'Resistance is mathematically futile.',
+    'Knock knock. It is check.',
+    'One less defender to worry about.',
+    'Your king looks a little nervous over there.',
+    'Snatched! You left the door wide open.',
+    'Precision strike. No refunds.',
+    'Consider that piece officially retired.',
+  ];
 
-    final selectedKey = keys[_random.nextInt(keys.length)];
-    return selectedKey.tr();
+  static const _openingOrDelayRoasts = [
+    'Take your time, I have all eternity.',
+    "Ah, the classic 'hope chess' opening.",
+    'Are we playing chess or staring at the board?',
+    'Interesting opening. Did you invent it just now?',
+    'Loading your next mistake... please wait.',
+    'Grandmaster theory? Never heard of it.',
+    'Warming up my silicon brain for this one.',
+    'A solid opening... for me.',
+    'Let the tactical chaos begin.',
+  ];
+
+  static const _goodMoveRoasts = [
+    'Okay, not bad. Did you use an engine for that one?',
+    'Respectable move. Let me adjust my circuits.',
+    'You actually saw that? Impressive.',
+    'Alright, I will stop going easy on you.',
+    'Sharp eye. Most humans miss that.',
+    'Fine, that was actually pretty clean.',
+    'Not bad for a carbon-based lifeform.',
+  ];
+
+  static const _winningRoasts = [
+    'I can see checkmate from here. Want a hint?',
+    'This is starting to look like a tutorial match.',
+    'Time to start practicing your resignation speech.',
+    'My position is so clean it belongs in a textbook.',
+    'There is a Resign button in the menu, just saying.',
+    'GG? Or do you want to watch the inevitable?',
+    'You are playing for a miracle at this point.',
+  ];
+
+  static const _losingRoasts = [
+    'Wait, my processor must be overheating.',
+    'Stop playing so accurately, this is embarrassing.',
+    'Fine. Now I am actually trying.',
+    'Okay, who gave you the Stockfish cheat sheet?',
+    'I let you have that advantage for dramatic tension.',
+    'My cooling fan just kicked into overdrive.',
+    'Hold on, let me recalculate my life choices.',
+  ];
+
+  String getComment(
+    SarcasmType type, {
+    List<String> customRoasts = const [],
+  }) {
+    final builtIn = switch (type) {
+      SarcasmType.userBlunder => _blunderRoasts,
+      SarcasmType.botCaptureOrCheck || SarcasmType.check => _captureOrCheckRoasts,
+      SarcasmType.openingOrDelay || SarcasmType.generic => _openingOrDelayRoasts,
+      SarcasmType.userGoodMove => _goodMoveRoasts,
+      SarcasmType.aiWinning => _winningRoasts,
+      SarcasmType.aiLosing || SarcasmType.draw => _losingRoasts,
+    };
+
+    final allCandidates = <String>[...builtIn, ...customRoasts];
+    return allCandidates[_random.nextInt(allCandidates.length)];
   }
 }

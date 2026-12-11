@@ -20,16 +20,11 @@ class SplashNotifier extends StateNotifier<SplashState> {
 
   Future<void> _loadAds() async {
     try {
-      // Load banner ad first
       final bannerNotifier = _ref.read(bannerAdProvider.notifier);
-      await bannerNotifier.loadAd();
+      unawaited(bannerNotifier.loadAd());
+      _ref.read(interstitialAdProvider).loadAd();
 
-      // Load interstitial ad
-      final interstitialService = _ref.read(interstitialAdProvider);
-      interstitialService.loadAd();
-
-      // Give some time for interstitial to start loading
-      await Future.delayed(const Duration(milliseconds: 500));
+      await Future.delayed(const Duration(milliseconds: 250));
 
       if (mounted) {
         state = state.copyWith(
@@ -37,26 +32,22 @@ class SplashNotifier extends StateNotifier<SplashState> {
           status: state.minTimeElapsed
               ? SplashStatus.ready
               : SplashStatus.adsLoaded,
-          loadingMessage: 'Starting...',
         );
       }
-    } catch (e) {
-      // If ads fail to load, continue anyway
+    } catch (_) {
       if (mounted) {
         state = state.copyWith(
           adsLoaded: true,
           status: state.minTimeElapsed
               ? SplashStatus.ready
               : SplashStatus.adsLoaded,
-          loadingMessage: 'Starting...',
         );
       }
     }
   }
 
   void _startTimers() {
-    // Minimum splash screen duration of 2.5 seconds
-    _minTimer = Timer(const Duration(milliseconds: 2500), () {
+    _minTimer = Timer(const Duration(milliseconds: 950), () {
       if (mounted) {
         state = state.copyWith(
           minTimeElapsed: true,
@@ -65,13 +56,12 @@ class SplashNotifier extends StateNotifier<SplashState> {
       }
     });
 
-    // Maximum wait time of 5 seconds (fallback if ads take too long)
-    _maxTimer = Timer(const Duration(seconds: 5), () {
-      if (mounted && !state.adsLoaded) {
+    _maxTimer = Timer(const Duration(milliseconds: 1150), () {
+      if (mounted && !state.isReady) {
         state = state.copyWith(
           adsLoaded: true,
+          minTimeElapsed: true,
           status: SplashStatus.ready,
-          loadingMessage: 'Starting...',
         );
       }
     });
@@ -87,5 +77,5 @@ class SplashNotifier extends StateNotifier<SplashState> {
 
 final splashProvider =
     StateNotifierProvider.autoDispose<SplashNotifier, SplashState>((ref) {
-      return SplashNotifier(ref);
-    });
+  return SplashNotifier(ref);
+});

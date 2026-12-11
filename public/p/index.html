@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Grandmaster Chess — Daily Puzzle</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #16181D;
+      color: #F5F7FA;
+      display: flex;
+      min-height: 100vh;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+    }
+    .card {
+      background: #21242C;
+      border: 1px solid #2E333E;
+      border-radius: 16px;
+      padding: 28px 24px;
+      max-width: 360px;
+      width: 100%;
+    }
+    h1 { font-size: 20px; margin: 0 0 8px; }
+    p { font-size: 14px; color: #8E96A4; margin: 0 0 20px; }
+    .btn {
+      display: block;
+      background: #5D9948;
+      color: #FFFFFF;
+      text-decoration: none;
+      font-weight: 700;
+      padding: 12px 16px;
+      border-radius: 12px;
+      border-bottom: 3px solid #3B662C;
+    }
+  </style>
+  <script>
+    (function () {
+      var ua = navigator.userAgent || navigator.vendor || window.opera;
+      var iosUrl = "https://apps.apple.com/app/grandmaster-chess";
+      var androidUrl = "https://play.google.com/store/apps/details?id=com.zyadkhidr.grandmasterchess";
+      var isIOS = /iPad|iPhone|iPod/.test(ua) && !window.MSStream;
+      var isAndroid = /android/i.test(ua);
+      var target = isIOS ? iosUrl : (isAndroid ? androidUrl : androidUrl);
+
+      setTimeout(function () {
+        window.location.replace(target);
+      }, 1200);
+    })();
+  </script>
+</head>
+<body>
+  <div class="card">
+    <h1>Grandmaster Chess Puzzle</h1>
+    <p>Opening in Grandmaster Chess... If the app is not installed, you will be redirected to the store.</p>
+    <a class="btn" id="storeLink" href="https://play.google.com/store/apps/details?id=com.zyadkhidr.grandmasterchess">Get Grandmaster Chess</a>
+  </div>
+</body>
+</html>

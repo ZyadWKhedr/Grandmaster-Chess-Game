@@ -1,46 +1,66 @@
-# ♟️ Flutter Grandmaster Chess
+# Grandmaster Chess
 
-A premium, feature-rich chess application built with Flutter. Experience a professional chess environment with advanced rules, stunning aesthetics, and a smooth user experience.
+A modern, cross-platform Flutter chess application built with Clean Architecture, Riverpod, and tournament-grade UI/UX.
 
-## ✨ Features
+## Features
 
-### 🏆 Gameplay & Rules
-- **Advanced Chess Rules**: Fully implemented **Castling**, **En Passant**, and **Pawn Promotion** with a dedicated selection UI.
-- **Move Validation**: Precise legal move calculation including real-time check, checkmate, and draw detection (stalemate).
-- **Game Modes**:
-  - 👥 **Local Multiplayer**: Play against a friend with an automatic board rotation feature designed for face-to-face play.
-  - 🤖 **Solo vs AI**: Challenge a built-in AI with smooth "thinking" progress indicators.
+### Game Modes
+- **Play vs Computer (Solo vs AI)**: Offline chess engine with 4 strength levels (Beginner 800, Intermediate 1200, Master 1800, Grandmaster 2400), selectable side (White, Black, or Random), and localized AI Bot Roasting. See [AI Module Documentation](lib/features/ai/README.md).
+- **Pass & Play (2 Players)**: Same-device local multiplayer with time controls (No Limit, 10 min Rapid, 5 min Blitz, 3 min Blitz, and tap-only Custom minute presets from 1 to 120 minutes) plus Tabletop Mode (180-degree rotated top pieces) and Pass-Phone Mode (auto-flipping board).
+- **Hotspot / Wi-Fi Multiplayer (2 Devices)**: Zero-internet local network multiplayer using mDNS discovery, WebSockets, QR code pairing, camera QR scanning, and manual IP:Port fallback. See [Hotspot / LAN Module Documentation](lib/features/lan/README.md).
 
-### 🎨 Premium Aesthetics & UX
-- **Tournament-Grade Visuals**: High-contrast chess pieces and a professional board palette designed for clarity and depth.
-- **Integrated Coordinates**: Algebraic notation (A-H, 1-8) integrated directly into the squares for a modern, clutter-free look.
-- **Juicy Animations**:
-  - **Elastic Dialogs**: High-energy "Game over" popups with custom victory/draw iconography.
-  - **CHECK Badge**: Animated high-contrast badge that scales up when the King is under attack.
-- **Dark/Light Mode**: Seamless theme switching with persistent state.
-- **Vibration Support**: Configured permissions for haptic feedback on Android and iOS.
+### Chess Rules & Gameplay UX
+- Complete legal move generation and validation: Castling, En Passant, Pawn Promotion dialog, Check, Checkmate, Stalemate, Threefold Repetition, 50-Move Rule, and Insufficient Material.
+- Responsive `CapturedPiecesStrip` with grouped piece overlap and material advantage score.
+- Match toolbar with Menu (New Game, Resign, Offer Draw, Move History, Settings), Hint, Undo, Flip Board, and Post-Game Summary trigger.
+- Move sound effects and configurable haptic feedback.
 
-### 🛠 Tech Stack
-- **Framework**: [Flutter](https://flutter.dev)
-- **State Management**: [Riverpod](https://riverpod.dev)
-- **Responsive Layout**: [Flutter ScreenUtil](https://pub.dev/packages/flutter_screenutil)
-- **Architecture**: Modular Clean Architecture with refactored, reusable widget components.
-- **Testing**: Includes comprehensive unit tests for move validation logic and widget tests for key UI flows.
+### Post-Game Summary & Accuracy Analysis
+- Unified `PostGameSummarySheet` with player-aware outcome detection (Victory, Defeat, Draw).
+- White-normalized depth-3 Negamax + Quiescence evaluator (`GameAnalyzerService`) and Lichess/Chess.com win-probability accuracy formula (`AccuracyCalculator`).
+- Evaluation Swing sparkline (`CustomPaint`) colored green when ahead and red when behind, plus move classifications (Brilliant, Good, Inaccuracies, Mistakes, Blunders) and interactive Mistake Review.
 
-## 🚀 Getting Started
+### Puzzles & Learning
+- **Daily & Offline Puzzles**: Fetches the daily puzzle from Lichess with automatic fallback to a bundled offline tactical puzzle pack, streak tracking, 7-day activity strip, solved history, difficulty/theme filters (`PuzzlesHubScreen`), and deep-link sharing (`app_links` + `share_plus`).
+- **Learn & Practice**: Interactive Chess Basics drills (piece movement, captures, check, castling, en passant), 30-second Coordinate Training drill with persisted best score, Opening Studies with coach arrows, and categorized Tactical Practice.
 
-1. **Clone the Repo**:
+### Customization, Themes & Localization
+- **App Theme**: Dark Mode (`#16181D` Slate Charcoal), Light Mode (`#F6F5F2` Warm Stone), and System Default with adaptive status bar styling and unified `GrandmasterLogoWidget`.
+- **Board & Piece Customization**: 6 board themes (Tournament Green, Classic Walnut, Arctic Blue, Midnight Slate, Emerald Marble, Royal Burgundy) and 5 SVG piece sets (`cburnett`, `merida`, `maestro`, `alpha`, `pixel`) with live mini-board previews.
+- **14 Languages**: English, Arabic (full RTL), Hindi, Russian, Japanese, Chinese, German, French, Portuguese, Spanish, Indonesian, Turkish, Italian, and Korean.
+- **iOS-Style Settings**: Inset grouped sections, Custom Roasts manager, dynamic version footer (`package_info_plus`), and in-app WebView for Privacy Policy, Terms & Conditions, and Developer Portfolio.
+
+## Tech Stack
+- **Framework**: Flutter
+- **State Management**: Riverpod (`flutter_riverpod`)
+- **Localization**: `easy_localization`
+- **Responsive Layout**: `flutter_screenutil`
+- **Networking & LAN**: `bonsoir`, `network_info_plus`, `dart:io` WebSockets, `http`
+- **QR & Media**: `qr_flutter`, `mobile_scanner`, `flutter_svg`, `audioplayers`
+- **Sharing & Links**: `share_plus`, `app_links`, `webview_flutter`, `url_launcher`
+
+## Getting Started
+
+1. **Clone the repository**
    ```bash
-   git clone https://github.com/ZyadWKhedr/chess_game.git
+   git clone https://github.com/ZyadWKhedr/Grandmaster-Chess-Game.git
+   cd Grandmaster-Chess-Game
    ```
-2. **Install Dependencies**:
+2. **Install dependencies**
    ```bash
    flutter pub get
    ```
-3. **Run the App**:
+3. **Run tests**
+   ```bash
+   flutter test
+   ```
+4. **Run the app**
    ```bash
    flutter run
    ```
 
----
-Built with ❤️ by Zyad Khidr.
+## License & Attribution
+
+This project is open for anyone to use under the terms in [LICENSE](LICENSE).
+
+**Required Credit:** If you use, fork, or redistribute the **AI Engine & Bot Roasting** feature (`lib/features/ai/`) or the **Hotspot / Local Wi-Fi Multiplayer** feature (`lib/features/lan/`), you must give clear credit to **Zyad Wael ([ZyadWKhedr](https://github.com/ZyadWKhedr))**.

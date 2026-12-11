@@ -1,0 +1,22 @@
+{
+  "playerBlunder": [
+    "O dedo escorregou ou foi um sacrifício secreto?",
+    "Estratégia ousada: dar peças de graça.",
+    "Nem um gerador aleatório jogaria isso."
+  ],
+  "botCapture": [
+    "Calculei esse lance há 12 jogadas.",
+    "Bela peça, se importa se eu ficar com ela?",
+    "Você é só um pequeno bug no meu sistema."
+  ],
+  "botCheck": [
+    "Xeque. Precisa de um momento para repensar?",
+    "Seu rei parece meio nervoso ali.",
+    "Toc toc, é xeque."
+  ],
+  "gameOverWin": [
+    "Xeque-mate! A resistência é matematicamente inútil.",
+    "Parecia até uma partida de tutorial.",
+    "Bom jogo! Boa sorte na próxima."
+  ]
+}

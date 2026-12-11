@@ -1,0 +1,22 @@
+{
+  "playerBlunder": [
+    "Ti è scivolato il dito o era un piano segreto?",
+    "Strategia audace: regalare pezzi gratis.",
+    "Neanche un generatore casuale giocherebbe così."
+  ],
+  "botCapture": [
+    "Avevo calcolato questa mossa 12 mosse fa.",
+    "Bel pezzo, ti dispiace se lo tengo?",
+    "Sei solo un piccolo bug nel mio sistema."
+  ],
+  "botCheck": [
+    "Scacco. Ti serve un momento per riflettere?",
+    "Il tuo re sembra un po' nervoso lì.",
+    "Toc toc, è scacco."
+  ],
+  "gameOverWin": [
+    "Scacco matto! La resistenza è matematicamente inutile.",
+    "Sembrava quasi una partita tutorial.",
+    "Bella partita! Alla prossima rivincita."
+  ]
+}

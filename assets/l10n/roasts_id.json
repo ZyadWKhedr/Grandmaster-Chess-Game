@@ -1,0 +1,22 @@
+{
+  "playerBlunder": [
+    "Jarimu kepeleset atau itu strategi rahasia?",
+    "Strategi berani—memberi bidak secara gratis.",
+    "Generator acak pun tidak akan melangkah begitu."
+  ],
+  "botCapture": [
+    "Aku sudah menghitung langkah ini 12 langkah lalu.",
+    "Bidak yang bagus, boleh kusimpan?",
+    "Kamu cuma bug kecil di sistemku."
+  ],
+  "botCheck": [
+    "Skak. Butuh waktu buat berpikir ulang?",
+    "Rajamu terlihat agak gugup di sana.",
+    "Tok tok, ini skak."
+  ],
+  "gameOverWin": [
+    "Skakmat! Perlawanan sia-sia secara matematis.",
+    "Ini terasa seperti pertandingan tutorial.",
+    "Permainan bagus! Coba lagi nanti."
+  ]
+}

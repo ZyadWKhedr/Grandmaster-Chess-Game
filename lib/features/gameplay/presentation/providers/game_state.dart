@@ -5,8 +5,9 @@ import 'package:grandmaster_chess/features/gameplay/domain/entities/piece.dart';
 import 'package:grandmaster_chess/features/gameplay/domain/entities/square_position.dart';
 
 enum GameMode {
-  pvp, // Player vs Player
+  pvp, // Player vs Player (Same Device)
   pva, // Player vs AI
+  lan, // Hotspot / Local Wi-Fi (2 Devices)
 }
 
 enum GameStatus { ongoing, check, checkmate, draw, timeout }
@@ -42,7 +43,11 @@ class GameState {
   final Duration? whiteTime;
   final Duration? blackTime;
   final Duration? maxTime;
+  final Duration timeIncrement;
   final List<MoveRecord> moveRecords;
+  final Move? hintMove;
+  final bool isBoardFlipped;
+  final bool isTabletopMode;
 
   const GameState({
     required this.board,
@@ -70,7 +75,11 @@ class GameState {
     this.whiteTime,
     this.blackTime,
     this.maxTime,
+    this.timeIncrement = Duration.zero,
     this.moveRecords = const [],
+    this.hintMove,
+    this.isBoardFlipped = false,
+    this.isTabletopMode = true,
   });
 
   factory GameState.initial({
@@ -78,6 +87,7 @@ class GameState {
     PieceColor playerColor = PieceColor.white,
     Difficulty difficulty = Difficulty.intermediate,
     Duration? maxTime,
+    Duration timeIncrement = Duration.zero,
   }) {
     final initialState = GameState(
       board: Board.initial(),
@@ -90,6 +100,7 @@ class GameState {
       playerColor: playerColor,
       aiDifficulty: difficulty,
       maxTime: maxTime,
+      timeIncrement: timeIncrement,
       whiteTime: maxTime,
       blackTime: maxTime,
     );
@@ -168,7 +179,11 @@ class GameState {
     Duration? whiteTime,
     Duration? blackTime,
     Duration? maxTime,
+    Duration? timeIncrement,
     List<MoveRecord>? moveRecords,
+    Move? Function()? hintMove,
+    bool? isBoardFlipped,
+    bool? isTabletopMode,
   }) {
     return GameState(
       board: board ?? this.board,
@@ -204,7 +219,11 @@ class GameState {
       whiteTime: whiteTime ?? this.whiteTime,
       blackTime: blackTime ?? this.blackTime,
       maxTime: maxTime ?? this.maxTime,
+      timeIncrement: timeIncrement ?? this.timeIncrement,
       moveRecords: moveRecords ?? this.moveRecords,
+      hintMove: hintMove != null ? hintMove() : this.hintMove,
+      isBoardFlipped: isBoardFlipped ?? this.isBoardFlipped,
+      isTabletopMode: isTabletopMode ?? this.isTabletopMode,
     );
   }
 }

@@ -1,36 +1,28 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:grandmaster_chess/core/theme/app_colors.dart';
 
 class SplashLoadingWidget extends StatelessWidget {
   final String message;
 
-  const SplashLoadingWidget({super.key, required this.message});
+  const SplashLoadingWidget({
+    super.key,
+    required this.message,
+  });
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
+    final colors = context.appColors;
 
     return Padding(
-      padding: const EdgeInsets.only(bottom: 60),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          SizedBox(
-            width: 40,
-            height: 40,
-            child: CircularProgressIndicator(
-              strokeWidth: 3,
-              valueColor: AlwaysStoppedAnimation<Color>(colorScheme.primary),
-            ),
-          ),
-          const SizedBox(height: 16),
-          Text(
-            message,
-            style: TextStyle(
-              fontSize: 14,
-              color: colorScheme.onSurface.withValues(alpha: 0.6),
-            ),
-          ),
-        ],
+      padding: EdgeInsets.symmetric(horizontal: 48.w, vertical: 32.h),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(4.r),
+        child: LinearProgressIndicator(
+          minHeight: 3.h,
+          backgroundColor: colors.surfaceElevated,
+          valueColor: AlwaysStoppedAnimation<Color>(colors.primaryCta),
+        ),
       ),
     );
   }

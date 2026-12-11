@@ -1,0 +1,81 @@
+import 'package:grandmaster_chess/features/gameplay/domain/entities/piece.dart';
+import 'package:grandmaster_chess/features/gameplay/domain/services/move_validator.dart';
+import 'package:grandmaster_chess/features/gameplay/presentation/providers/game_state.dart';
+import 'package:grandmaster_chess/features/gameplay/presentation/widgets/game_report/report_dialog_header.dart';
+import 'package:grandmaster_chess/features/home/presentation/providers/bot_selection_provider.dart';
+
+class ResolvedMatchOutcome {
+  final MatchOutcome outcome;
+  final String title;
+  final String subtitle;
+  final bool? isPlayerVictory;
+  final PieceColor? winnerColor;
+
+  const ResolvedMatchOutcome({
+    required this.outcome,
+    required this.title,
+    required this.subtitle,
+    this.isPlayerVictory,
+    this.winnerColor,
+  });
+}
+
+class MatchOutcomeResolver {
+  const MatchOutcomeResolver._();
+
+  static ResolvedMatchOutcome resolve(GameState state) {
+    final isVsAi = state.gameMode == GameMode.pva;
+    final meta = BotSelectionState(difficulty: state.aiDifficulty);
+
+    if (state.status == GameStatus.draw) {
+      return ResolvedMatchOutcome(
+        outcome: MatchOutcome.draw,
+        title: 'Draw',
+        subtitle: _drawReason(state),
+      );
+    }
+
+    final winnerColor =
+        state.turn != PieceColor.white ? PieceColor.white : PieceColor.black;
+    final winnerName = winnerColor == PieceColor.white ? 'White' : 'Black';
+    final reason =
+        state.status == GameStatus.timeout ? 'Time Out' : 'Checkmate';
+
+    if (isVsAi) {
+      final isPlayerVictory = winnerColor == state.playerColor;
+      if (isPlayerVictory) {
+        return ResolvedMatchOutcome(
+          outcome: MatchOutcome.win,
+          title: 'Victory!',
+          subtitle: '$reason • You defeated Stockfish Lv.${meta.levelNumber}',
+          isPlayerVictory: true,
+          winnerColor: winnerColor,
+        );
+      }
+      return ResolvedMatchOutcome(
+        outcome: MatchOutcome.loss,
+        title: 'Defeat',
+        subtitle: '$reason • Stockfish Lv.${meta.levelNumber} Wins',
+        isPlayerVictory: false,
+        winnerColor: winnerColor,
+      );
+    }
+
+    return ResolvedMatchOutcome(
+      outcome: MatchOutcome.win,
+      title: '$winnerName Wins!',
+      subtitle: reason,
+      winnerColor: winnerColor,
+    );
+  }
+
+  static String _drawReason(GameState state) {
+    if (state.halfMoveClock >= 100) return '50-Move Rule';
+    if (state.positionCounts.values.any((c) => c >= 3)) {
+      return 'Threefold Repetition';
+    }
+    final inCheck = MoveValidator().isKingInCheck(state.board, state.turn);
+    if (!inCheck) return 'Stalemate';
+    return 'Insufficient Material';
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "playerBlunder": [
+    "Bist du abgerutscht oder war das ein geheimer Plan?",
+    "Mutige Strategie – Figuren einfach verschenken.",
+    "Selbst ein Zufallsgenerator würde das nicht ziehen."
+  ],
+  "botCapture": [
+    "Das habe ich schon vor 12 Zügen berechnet.",
+    "Schöne Figur. Darf ich die behalten?",
+    "Du bist nur ein kleiner Bug in meinem System."
+  ],
+  "botCheck": [
+    "Schach. Brauchst du einen Moment zum Nachdenken?",
+    "Dein König wirkt dort drüben etwas nervös.",
+    "Klopf, klopf. Es ist Schach."
+  ],
+  "gameOverWin": [
+    "Schachmatt. Widerstand ist mathematisch zwecklos.",
+    "Das sah fast aus wie ein Tutorial-Spiel.",
+    "Gutes Spiel! Viel Glück beim nächsten Mal."
+  ]
+}

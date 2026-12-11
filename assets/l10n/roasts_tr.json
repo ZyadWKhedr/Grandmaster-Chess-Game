@@ -1,0 +1,22 @@
+{
+  "playerBlunder": [
+    "Parmağın mı kaydı yoksa bu gizli bir tuzak mı?",
+    "Cesur strateji—taşları bedavaya dağıtmak!",
+    "Rastgele sayı üreteci bile bu hamleyi yapmazdı."
+  ],
+  "botCapture": [
+    "Bu hamleyi 12 hamle önce hesaplamıştım.",
+    "Güzel taş, bende kalmasında sakınca var mı?",
+    "Sen sadece sistemimdeki küçük bir hatasın."
+  ],
+  "botCheck": [
+    "Şah! Hayat seçimlerini gözden geçirmek ister misin?",
+    "Şahın orada biraz gergin görünüyor.",
+    "Tak tak, şah!"
+  ],
+  "gameOverWin": [
+    "Şah mat! Matematiksel olarak direniş boşuna.",
+    "Bu biraz eğitim maçı gibi oldu.",
+    "İyi oyundu, bir sonraki maçta görüşürüz!"
+  ]
+}

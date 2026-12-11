@@ -1,0 +1,22 @@
+{
+  "playerBlunder": [
+    "Ton doigt a glissé ou c'était un piège secret ?",
+    "Stratégie audacieuse : offrir des pièces gratuitement.",
+    "Même un générateur aléatoire ne jouerait pas ça."
+  ],
+  "botCapture": [
+    "J'avais calculé ce coup il y a 12 coups.",
+    "Jolie pièce, tu permets que je la garde ?",
+    "Tu n'es qu'un petit bug dans mon système."
+  ],
+  "botCheck": [
+    "Échec. Besoin d'un moment pour réfléchir ?",
+    "Ton roi a l'air un peu nerveux là-bas.",
+    "Toc toc, c'est échec."
+  ],
+  "gameOverWin": [
+    "Échec et mat ! La résistance est mathématiquement futile.",
+    "On aurait dit une partie d'entraînement.",
+    "Bien joué, à la prochaine revanche !"
+  ]
+}

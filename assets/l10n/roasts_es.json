@@ -1,0 +1,22 @@
+{
+  "playerBlunder": [
+    "¿Se te resbaló el dedo o era un sacrificio secreto?",
+    "Valiente estrategia: regalar piezas gratis.",
+    "Ni un generador aleatorio haría esa jugada."
+  ],
+  "botCapture": [
+    "Calculé esta jugada hace 12 movimientos.",
+    "Bonita pieza, ¿te importa si me la quedo?",
+    "Eres solo un pequeño error en mi sistema."
+  ],
+  "botCheck": [
+    "Jaque. ¿Necesitas un momento para replantearte todo?",
+    "Tu rey parece un poco nervioso por ahí.",
+    "Toc, toc. Es jaque."
+  ],
+  "gameOverWin": [
+    "Jaque mate. La resistencia es matemáticamente inútil.",
+    "Parecía una partida de tutorial.",
+    "Buena partida. ¡Suerte en la próxima!"
+  ]
+}

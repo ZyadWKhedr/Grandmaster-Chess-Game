@@ -1,0 +1,89 @@
+[
+  {
+    "id": "italian_game",
+    "title": "Italian Game",
+    "subtitle": "Control the center & target f7",
+    "chapters": [
+      {
+        "title": "Giuoco Piano Setup",
+        "steps": [
+          {"uci": "e2e4", "san": "1. e4", "comment": "Claim the center and open lines for the queen and bishop."},
+          {"uci": "e7e5", "san": "1... e5", "comment": "Black mirrors the central control."},
+          {"uci": "g1f3", "san": "2. Nf3", "comment": "Develop the knight with tempo against e5."},
+          {"uci": "b8c6", "san": "2... Nc6", "comment": "Black defends e5 naturally."},
+          {"uci": "f1c4", "san": "3. Bc4", "comment": "The Italian Bishop eyes the vulnerable f7 square."},
+          {"uci": "f8c5", "san": "3... Bc5", "comment": "Giuoco Piano: balanced, classical development."}
+        ]
+      }
+    ]
+  },
+  {
+    "id": "caro_kann",
+    "title": "Caro-Kann Defense",
+    "subtitle": "Rock-solid structure against 1. e4",
+    "chapters": [
+      {
+        "title": "Classical Main Line",
+        "steps": [
+          {"uci": "e2e4", "san": "1. e4", "comment": "White opens with the king's pawn."},
+          {"uci": "c7c6", "san": "1... c6", "comment": "Prepare ...d5 while keeping the c8 bishop free."},
+          {"uci": "d2d4", "san": "2. d4", "comment": "White builds a full pawn center."},
+          {"uci": "d7d5", "san": "2... d5", "comment": "Challenge White's center immediately."}
+        ]
+      }
+    ]
+  },
+  {
+    "id": "queens_gambit",
+    "title": "Queen's Gambit",
+    "subtitle": "Classical central pressure with 2. c4",
+    "chapters": [
+      {
+        "title": "Declined Setup",
+        "steps": [
+          {"uci": "d2d4", "san": "1. d4", "comment": "Occupy d4 with protection from the queen."},
+          {"uci": "d7d5", "san": "1... d5", "comment": "Prevent e4 and stake a claim in the center."},
+          {"uci": "c2c4", "san": "2. c4", "comment": "Attack d5 from the flank to gain central influence."},
+          {"uci": "e7e6", "san": "2... e6", "comment": "Queen's Gambit Declined: solidify d5."}
+        ]
+      }
+    ]
+  },
+  {
+    "id": "sicilian_najdorf",
+    "title": "Sicilian Najdorf",
+    "subtitle": "Sharp, dynamic counterattacking chess",
+    "chapters": [
+      {
+        "title": "The Najdorf 5...a6",
+        "steps": [
+          {"uci": "e2e4", "san": "1. e4", "comment": "White grabs central space."},
+          {"uci": "c7c5", "san": "1... c5", "comment": "Asymmetrical fight for the d4 square."},
+          {"uci": "g1f3", "san": "2. Nf3", "comment": "Prepare d4."},
+          {"uci": "d7d6", "san": "2... d6", "comment": "Control e5 and open the c8 bishop."},
+          {"uci": "d2d4", "san": "3. d4", "comment": "Open the center."},
+          {"uci": "c5d4", "san": "3... cxd4", "comment": "Trade flank pawn for center pawn."},
+          {"uci": "f3d4", "san": "4. Nxd4", "comment": "Recapture centrally."},
+          {"uci": "g8f6", "san": "4... Nf6", "comment": "Attack e4."},
+          {"uci": "b1c3", "san": "5. Nc3", "comment": "Defend e4."},
+          {"uci": "a7a6", "san": "5... a6", "comment": "The Najdorf move: stop Bb5/Nb5 and prepare ...e5 or ...b5."}
+        ]
+      }
+    ]
+  },
+  {
+    "id": "endgame_fundamentals",
+    "title": "Endgame Fundamentals",
+    "subtitle": "Opposition & King Activity",
+    "chapters": [
+      {
+        "title": "Active King Principle",
+        "steps": [
+          {"uci": "e2e4", "san": "1. e4", "comment": "Centralize early to prepare open endgame lines."},
+          {"uci": "e7e5", "san": "1... e5", "comment": "Equal central space."},
+          {"uci": "g1f3", "san": "2. Nf3", "comment": "Develop toward the center."}
+        ]
+      }
+    ]
+  }
+]
