@@ -37,16 +37,16 @@
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
 	<key>GADApplicationIdentifier</key>
 	<string>ca-app-pub-2227439392595568~2962646542</string>
-	<key>NSLocalNetworkUsageDescription</key>
-	<string>Grandmaster Chess uses your local network to discover and connect with nearby players on the same Wi-Fi or hotspot.</string>
-	<key>NSCameraUsageDescription</key>
-	<string>Grandmaster Chess uses your camera to scan QR codes for joining local Wi-Fi or hotspot matches.</string>
+	<key>LSRequiresIPhoneOS</key>
+	<true/>
 	<key>NSBonjourServices</key>
 	<array>
 		<string>_gmchess._tcp</string>
 	</array>
-	<key>LSRequiresIPhoneOS</key>
-	<true/>
+	<key>NSCameraUsageDescription</key>
+	<string>Grandmaster Chess uses your camera to scan QR codes for joining local Wi-Fi or hotspot matches.</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Grandmaster Chess uses your local network to discover and connect with nearby players on the same Wi-Fi or hotspot.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>
