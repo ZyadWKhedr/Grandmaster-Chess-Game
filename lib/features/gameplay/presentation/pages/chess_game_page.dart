@@ -33,7 +33,8 @@ class ChessGamePage extends ConsumerWidget {
       chessGameProvider.select((s) => s.status),
       (previous, next) {
         if (next != previous && previous != null && next != null) {
-          GameStatusHandler.handleStatusChange(context, ref, state, next);
+          final latestState = ref.read(chessGameProvider);
+          GameStatusHandler.handleStatusChange(context, ref, latestState, next);
         }
       },
     );

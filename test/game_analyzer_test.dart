@@ -9,6 +9,7 @@ import 'package:grandmaster_chess/features/gameplay/domain/services/game_analyze
 import 'package:grandmaster_chess/features/gameplay/domain/services/match_outcome_resolver.dart';
 import 'package:grandmaster_chess/features/gameplay/domain/services/move_validator.dart';
 import 'package:grandmaster_chess/features/gameplay/presentation/providers/game_state.dart';
+import 'package:grandmaster_chess/features/gameplay/presentation/providers/mistake_review_provider.dart';
 import 'package:grandmaster_chess/features/gameplay/presentation/widgets/game_report/report_dialog_header.dart';
 
 void main() {
@@ -68,6 +69,17 @@ void main() {
 
       expect(blunders, greaterThanOrEqualTo(1));
       expect(overallAccuracy, lessThan(30.0));
+
+      // Verify fenBeforeMove is captured and Show Played / Show Best move pieces
+      final evals = GameAnalyzerService.extractMistakes(whiteRecords);
+      expect(evals, isNotEmpty);
+      expect(evals.first.fenBeforeMove, isNotNull);
+      final reviewState = MistakeReviewState(mistakes: evals);
+      final fenCompare = reviewState.displayFen;
+      final fenPlayed = reviewState
+          .copyWith(viewMode: ReviewBoardViewMode.showPlayed)
+          .displayFen;
+      expect(fenPlayed, isNot(equals(fenCompare)));
     },
   );
 }

@@ -29,8 +29,10 @@ class ChessBoardWidget extends ConsumerWidget {
 
     final isFlipped = state.playerColor == PieceColor.black;
 
-    return AspectRatio(
-      aspectRatio: 1,
+    return Directionality(
+      textDirection: TextDirection.ltr,
+      child: AspectRatio(
+        aspectRatio: 1,
       child: Container(
         decoration: BoxDecoration(
           border: Border.all(color: Colors.brown[900]!, width: 4),
@@ -151,6 +153,7 @@ class ChessBoardWidget extends ConsumerWidget {
             );
           },
         ),
+      ),
       ),
     );
   }

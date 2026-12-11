@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:grandmaster_chess/features/analysis/data/repositories/opening_explorer_repository.dart';
+import 'package:grandmaster_chess/features/learn/data/repositories/opening_study_repository.dart';
 import 'package:grandmaster_chess/features/learn/presentation/providers/coordinate_trainer_provider.dart';
 import 'package:grandmaster_chess/features/settings/presentation/providers/theme_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -58,6 +59,25 @@ void main() {
       expect(state.score, 1);
       expect(state.attempts, 2);
       expect(state.accuracyPercent, 50.0);
+    });
+  });
+
+  group('OpeningStudyRepository', () {
+    test('loads all 20 studies including Napoleon Attack and Endgame FEN', () async {
+      final repo = OpeningStudyRepository();
+      final studies = await repo.loadStudies();
+      expect(studies.length, 20);
+
+      final napoleon = studies.firstWhere((s) => s.id == 'napoleon_attack');
+      expect(napoleon.eco, 'C20');
+      expect(napoleon.movesLine, contains('2. Qf3'));
+      expect(napoleon.totalSteps, 6);
+
+      final endgame = studies.firstWhere((s) => s.id == 'endgame_fundamentals');
+      expect(
+        endgame.chapters.first.fen,
+        '8/8/8/4k3/8/8/4P3/4K3 w - - 0 1',
+      );
     });
   });
 }

@@ -18,5 +18,13 @@
     "Jaque mate. La resistencia es matemáticamente inútil.",
     "Parecía una partida de tutorial.",
     "Buena partida. ¡Suerte en la próxima!"
+  ],
+  "botExcuse": [
+    "Pura suerte. No se te suba a la cabeza.",
+    "Solo estaba poniendo a prueba tu cálculo.",
+    "Vale, estuvo bastante bien... para un humano.",
+    "Mis circuitos patinaron un milisegundo.",
+    "Disfruta esa ventaja mientras te dure.",
+    "¿Acabas de mirar un módulo de análisis?"
   ]
 }

@@ -31,11 +31,11 @@ class SettingsGroupCard extends StatelessWidget {
             ),
           ),
         ),
-        Container(
-          decoration: BoxDecoration(
-            color: colors.surfaceElevated,
+        Material(
+          color: colors.surfaceElevated,
+          shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12.r),
-            border: Border.all(color: colors.borderHairline, width: 1),
+            side: BorderSide(color: colors.borderHairline, width: 1),
           ),
           clipBehavior: Clip.antiAlias,
           child: Column(

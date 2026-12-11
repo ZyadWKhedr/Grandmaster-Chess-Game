@@ -18,5 +18,13 @@
     "Échec et mat ! La résistance est mathématiquement futile.",
     "On aurait dit une partie d'entraînement.",
     "Bien joué, à la prochaine revanche !"
+  ],
+  "botExcuse": [
+    "Coup de chance. Ne prends pas la grosse tête.",
+    "Je testais simplement ton sens du calcul.",
+    "D'accord, c'était pas mal... pour un humain.",
+    "Mes circuits ont dérapé une milliseconde.",
+    "Profite de cet avantage tant qu'il dure.",
+    "Tu n'aurais pas consulté un moteur par hasard ?"
   ]
 }

@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:grandmaster_chess/features/gameplay/domain/entities/board.dart';
 import 'package:grandmaster_chess/features/gameplay/domain/entities/move.dart';
 import 'package:grandmaster_chess/features/gameplay/domain/entities/move_record.dart';
 import 'package:grandmaster_chess/features/gameplay/domain/entities/piece.dart';
@@ -16,6 +17,8 @@ class MoveEvaluation {
   final double winLoss;
   final double accuracy;
   final MoveQuality quality;
+  final Board? boardBefore;
+  final String? fenBeforeMove;
 
   const MoveEvaluation({
     required this.moveNumber,
@@ -29,5 +32,7 @@ class MoveEvaluation {
     required this.winLoss,
     required this.accuracy,
     required this.quality,
+    this.boardBefore,
+    this.fenBeforeMove,
   });
 }

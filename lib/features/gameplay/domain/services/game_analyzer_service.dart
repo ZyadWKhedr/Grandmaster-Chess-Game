@@ -173,6 +173,8 @@ class GameAnalyzerService {
         winLoss: winLoss,
         accuracy: AccuracyCalculator.moveAccuracy(r.evalBefore, r.evalAfter),
         quality: r.quality,
+        boardBefore: r.boardBefore,
+        fenBeforeMove: r.fenBeforeMove,
       );
     });
   }

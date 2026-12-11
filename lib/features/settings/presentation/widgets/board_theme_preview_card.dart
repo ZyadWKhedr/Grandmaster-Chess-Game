@@ -50,8 +50,10 @@ class BoardThemePreviewCard extends StatelessWidget {
           height: 176.w,
           child: AnimatedSwitcher(
             duration: const Duration(milliseconds: 220),
-            child: ClipRRect(
-              key: ValueKey('${boardTheme.id}_$pieceSetId'),
+            child: Directionality(
+              textDirection: TextDirection.ltr,
+              child: ClipRRect(
+                key: ValueKey('${boardTheme.id}_$pieceSetId'),
               borderRadius: BorderRadius.circular(8.r),
               child: GridView.builder(
                 physics: const NeverScrollableScrollPhysics(),
@@ -119,6 +121,7 @@ class BoardThemePreviewCard extends StatelessWidget {
                   );
                 },
               ),
+            ),
             ),
           ),
         ),

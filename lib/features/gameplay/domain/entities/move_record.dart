@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'package:grandmaster_chess/features/gameplay/domain/entities/board.dart';
 import 'package:grandmaster_chess/features/gameplay/domain/entities/move.dart';
 import 'package:grandmaster_chess/features/gameplay/domain/entities/piece.dart';
 import 'package:grandmaster_chess/features/gameplay/domain/services/accuracy_calculator.dart';
@@ -15,6 +16,8 @@ class MoveRecord {
   final int evalAfter;
   final int materialDelta;
   final bool isSacrifice;
+  final Board? boardBefore;
+  final String? fenBeforeMove;
 
   const MoveRecord({
     required this.move,
@@ -25,6 +28,8 @@ class MoveRecord {
     required this.evalAfter,
     this.materialDelta = 0,
     this.isSacrifice = false,
+    this.boardBefore,
+    this.fenBeforeMove,
   });
 
   /// Centipawn gain from the moving player's perspective.

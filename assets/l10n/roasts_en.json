@@ -18,5 +18,14 @@
     "Checkmate. Resistance is mathematically futile.",
     "This is starting to look like a tutorial match.",
     "GG. Better luck next game!"
+  ],
+  "botExcuse": [
+    "Lucky guess. Don't let it go to your head.",
+    "I was just testing your calculation skills.",
+    "Okay, that was actually decent... for a human.",
+    "My circuits slipped for a millisecond.",
+    "Enjoy that advantage while it lasts.",
+    "Did you peek at an engine just now?",
+    "Not bad. Let me turn up my CPU a notch."
   ]
 }

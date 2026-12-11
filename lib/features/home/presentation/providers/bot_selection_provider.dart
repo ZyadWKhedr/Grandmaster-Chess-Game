@@ -1,5 +1,6 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_riverpod/legacy.dart';
+import 'package:grandmaster_chess/features/ai/domain/entities/bot_difficulty.dart';
 import 'package:grandmaster_chess/features/gameplay/presentation/providers/game_state.dart';
 
 enum SidePreference { white, black, random }
@@ -13,44 +14,13 @@ class BotSelectionState {
     this.side = SidePreference.white,
   });
 
-  int get levelNumber {
-    switch (difficulty) {
-      case Difficulty.beginner:
-        return 1;
-      case Difficulty.intermediate:
-        return 3;
-      case Difficulty.master:
-        return 5;
-      case Difficulty.grandmaster:
-        return 7;
-    }
-  }
+  BotDifficulty get config => BotDifficulty.of(difficulty);
 
-  int get rating {
-    switch (difficulty) {
-      case Difficulty.beginner:
-        return 800;
-      case Difficulty.intermediate:
-        return 1200;
-      case Difficulty.master:
-        return 1800;
-      case Difficulty.grandmaster:
-        return 2400;
-    }
-  }
+  int get levelNumber => config.level;
 
-  String get difficultyLabel {
-    switch (difficulty) {
-      case Difficulty.beginner:
-        return 'beginner'.tr();
-      case Difficulty.intermediate:
-        return 'intermediate'.tr();
-      case Difficulty.master:
-        return 'master'.tr();
-      case Difficulty.grandmaster:
-        return 'grandmaster'.tr();
-    }
-  }
+  int get rating => config.elo;
+
+  String get difficultyLabel => config.nameKey.tr();
 
   String get subtitleText => 'play_vs_computer_sub'.tr(namedArgs: {
         'level': '$levelNumber',

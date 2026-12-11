@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:grandmaster_chess/core/theme/app_colors.dart';
-import 'package:grandmaster_chess/features/gameplay/presentation/providers/game_state.dart';
 import 'package:grandmaster_chess/features/home/presentation/providers/bot_selection_provider.dart';
+import 'package:grandmaster_chess/features/home/presentation/widgets/bot_difficulty_sheet.dart';
 
 class BotConfigSheet extends ConsumerWidget {
   const BotConfigSheet({super.key});
@@ -12,6 +12,7 @@ class BotConfigSheet extends ConsumerWidget {
   static void show(BuildContext context) {
     showModalBottomSheet<void>(
       context: context,
+      isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (_) => const BotConfigSheet(),
     );
@@ -24,7 +25,10 @@ class BotConfigSheet extends ConsumerWidget {
     final notifier = ref.read(botSelectionProvider.notifier);
 
     return Container(
-      padding: EdgeInsets.fromLTRB(20.w, 12.h, 20.w, 24.h),
+      constraints: BoxConstraints(
+        maxHeight: MediaQuery.sizeOf(context).height * 0.82,
+      ),
+      padding: EdgeInsets.fromLTRB(20.w, 12.h, 20.w, 20.h),
       decoration: BoxDecoration(
         color: colors.surfaceElevated,
         borderRadius: BorderRadius.vertical(top: Radius.circular(20.r)),
@@ -89,19 +93,16 @@ class BotConfigSheet extends ConsumerWidget {
                 color: colors.textSecondary,
               ),
             ),
-            SizedBox(height: 10.h),
-            ...Difficulty.values.map((diff) {
-              final selected = selection.difficulty == diff;
-              final meta = BotSelectionState(difficulty: diff);
-              return Padding(
-                padding: EdgeInsets.only(bottom: 8.h),
-                child: _ChoicePill(
-                  label: meta.subtitleText,
-                  selected: selected,
-                  onTap: () => notifier.setDifficulty(diff),
+            SizedBox(height: 6.h),
+            Flexible(
+              child: SingleChildScrollView(
+                physics: const BouncingScrollPhysics(),
+                child: BotDifficultySheet(
+                  selectedDifficulty: selection.difficulty,
+                  onSelected: notifier.setDifficulty,
                 ),
-              );
-            }),
+              ),
+            ),
           ],
         ),
       ),

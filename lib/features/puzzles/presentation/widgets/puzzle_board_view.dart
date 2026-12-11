@@ -36,8 +36,10 @@ class PuzzleBoardView extends ConsumerWidget {
     final game = ch.Chess.fromFEN(state.currentFen);
     final isFlipped = state.playerColor == PieceColor.black;
 
-    return AspectRatio(
-      aspectRatio: 1,
+    return Directionality(
+      textDirection: TextDirection.ltr,
+      child: AspectRatio(
+        aspectRatio: 1,
       child: Container(
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(8.r),
@@ -153,6 +155,7 @@ class PuzzleBoardView extends ConsumerWidget {
             },
           ),
         ),
+      ),
       ),
     );
   }

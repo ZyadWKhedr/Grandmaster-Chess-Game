@@ -2,7 +2,6 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:grandmaster_chess/core/theme/app_colors.dart';
-import 'package:grandmaster_chess/features/gameplay/domain/entities/piece.dart';
 import 'package:grandmaster_chess/features/puzzles/presentation/providers/puzzle_state.dart';
 
 class PuzzleStatusBanner extends StatelessWidget {
@@ -18,37 +17,38 @@ class PuzzleStatusBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
-    final side = state.playerColor == PieceColor.white ? 'white'.tr() : 'black'.tr();
 
     final (icon, text, accent) = switch (state.status) {
       PuzzlePlayStatus.loading => (
           Icons.hourglass_top_rounded,
-          'Loading puzzle...',
+          'puzzle_loading'.tr(),
           colors.textSecondary,
         ),
       PuzzlePlayStatus.animatingSetup => (
           Icons.play_circle_outline_rounded,
-          'Watch the opponent move...',
+          'watch_opponent_move'.tr(),
           colors.textSecondary,
         ),
       PuzzlePlayStatus.playerTurn => (
           Icons.lightbulb_outline_rounded,
-          'your_turn_puzzle'.tr(namedArgs: {'side': side}),
+          state.hintStage >= 1
+              ? 'hint_highlight_piece'.tr()
+              : 'your_turn_find_best'.tr(),
           colors.primaryCta,
         ),
       PuzzlePlayStatus.opponentReplying => (
           Icons.sync_rounded,
-          'Best move! Opponent replying...',
+          'best_move_keep_going'.tr(),
           colors.primaryCta,
         ),
       PuzzlePlayStatus.wrongMove => (
           Icons.close_rounded,
-          'Not quite! Try another move.',
+          'not_quite_try_again'.tr(),
           colors.danger,
         ),
       PuzzlePlayStatus.solved => (
           Icons.check_circle_rounded,
-          'puzzle_solved_msg'.tr(),
+          'puzzle_solved'.tr(),
           colors.primaryCta,
         ),
     };
@@ -90,7 +90,7 @@ class PuzzleStatusBanner extends StatelessWidget {
                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
               ),
               child: Text(
-                'Try Again',
+                'try_again_button'.tr(),
                 style: TextStyle(fontSize: 12.sp, fontWeight: FontWeight.w700),
               ),
             ),

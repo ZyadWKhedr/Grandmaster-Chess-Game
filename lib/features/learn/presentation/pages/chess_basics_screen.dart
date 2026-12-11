@@ -1,4 +1,5 @@
 import 'package:chess/chess.dart' as ch;
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -76,9 +77,9 @@ class _ChessBasicsScreenState extends ConsumerState<ChessBasicsScreen> {
           backgroundColor: c.backgroundPrimary,
           elevation: 0,
           foregroundColor: c.textPrimary,
-          title: const Text(
-            'Chess Basics',
-            style: TextStyle(fontWeight: FontWeight.w700, fontSize: 18),
+          title: Text(
+            'chess_basics'.tr(),
+            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 18),
           ),
         ),
         body: SafeArea(
@@ -102,7 +103,7 @@ class _ChessBasicsScreenState extends ConsumerState<ChessBasicsScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        drill.title,
+                        'drill_${_index + 1}_title'.tr(),
                         style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w700,
@@ -112,10 +113,10 @@ class _ChessBasicsScreenState extends ConsumerState<ChessBasicsScreen> {
                       const SizedBox(height: 6),
                       Text(
                         _solved
-                            ? 'Great job! Move executed correctly.'
+                            ? 'drill_correct_msg'.tr()
                             : (_wrong
-                                  ? 'Not quite — try again!'
-                                  : drill.instruction),
+                                  ? 'drill_wrong_msg'.tr()
+                                  : 'drill_${_index + 1}_inst'.tr()),
                         style: TextStyle(
                           fontSize: 13,
                           color: _wrong ? c.danger : c.textSecondary,
@@ -147,7 +148,7 @@ class _ChessBasicsScreenState extends ConsumerState<ChessBasicsScreen> {
                             _wrong = false;
                             _selected = null;
                           }),
-                          child: const Text('Previous'),
+                          child: Text('previous'.tr()),
                         ),
                       ),
                       const SizedBox(width: 12),
@@ -172,8 +173,8 @@ class _ChessBasicsScreenState extends ConsumerState<ChessBasicsScreen> {
                         },
                         child: Text(
                           _index < basicChessDrills.length - 1
-                              ? 'Next Drill'
-                              : 'Finish',
+                              ? 'next_drill'.tr()
+                              : 'finish'.tr(),
                         ),
                       ),
                     ),

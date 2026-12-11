@@ -3,7 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:grandmaster_chess/core/services/sound_service.dart';
-import 'package:grandmaster_chess/features/ai/data/repositories/localized_roast_repository.dart';
+import 'package:grandmaster_chess/features/ai/domain/services/roast_selector_service.dart';
 import 'package:grandmaster_chess/features/ai/presentation/providers/bot_roast_provider.dart';
 import 'package:grandmaster_chess/features/lan/presentation/providers/lan_match_provider.dart';
 import 'package:grandmaster_chess/features/gameplay/domain/entities/move.dart';
@@ -12,6 +12,7 @@ import 'package:grandmaster_chess/features/gameplay/domain/entities/square_posit
 import 'package:grandmaster_chess/features/gameplay/domain/services/move_validator.dart';
 import 'package:grandmaster_chess/features/ai/domain/services/ai/chess_ai_service.dart';
 import 'package:grandmaster_chess/features/ai/domain/services/ai_trash_talk_service.dart';
+import 'package:grandmaster_chess/features/ai/domain/services/chess_engine_isolate_service.dart';
 import 'package:grandmaster_chess/features/gameplay/domain/services/chess_game_service.dart';
 import 'package:grandmaster_chess/features/gameplay/presentation/providers/game_state.dart';
 
@@ -365,35 +366,23 @@ class ChessGameNotifier extends StateNotifier<GameState> {
       _roastTimer?.cancel();
       newState = newState.copyWith(clearMessage: true);
     } else if (newState.aiMessage != null &&
-        newState.aiMessage != state.aiMessage) {
-      final trigger = newState.status == GameStatus.checkmate
-          ? RoastTrigger.gameOverWin
-          : newState.status == GameStatus.check
-              ? RoastTrigger.botCheck
-              : isCapture
-                  ? RoastTrigger.botCapture
-                  : RoastTrigger.playerBlunder;
+        newState.aiMessage!.startsWith('__roast__:')) {
+      final mood = newState.aiMessage == '__roast__:excuse'
+          ? RoastMood.botDefeatedExcuse
+          : RoastMood.botTrashTalk;
 
-      // Clear raw English text until localized roast resolves (prevents 1-frame flash)
+      // Clear sentinel until localized roast resolves (prevents 1-frame flash)
       final ref = _ref;
-      if (ref != null && roastState != null) {
-        newState = newState.copyWith(clearMessage: true);
-        ref
-            .read(localizedRoastRepositoryProvider)
-            .getRoast(
-              languageCode: roastState.languageCode,
-              trigger: trigger,
-              customRoasts: roastState.activeCustomRoasts,
-            )
-            .then((localized) {
+      newState = newState.copyWith(clearMessage: true);
+      if (ref != null) {
+        ref.read(botRoastProvider.notifier).nextRoast(mood: mood).then((
+          localized,
+        ) {
           if (!mounted || localized == null) return;
           HapticFeedback.lightImpact();
           state = state.copyWith(aiMessage: localized);
           _scheduleRoastClear();
         });
-      } else {
-        HapticFeedback.lightImpact();
-        _scheduleRoastClear();
       }
     }
 
@@ -439,9 +428,11 @@ class ChessGameNotifier extends StateNotifier<GameState> {
 
   Future<void> _makeAiMove() async {
     state = state.copyWith(isThinking: true);
-    await Future.delayed(const Duration(milliseconds: 800));
+    await Future.delayed(const Duration(milliseconds: 350));
+    if (!mounted) return;
 
-    final bestMove = _aiService.findBestMove(state);
+    final bestMove = await ChessEngineIsolateService.findBestMove(state);
+    if (!mounted) return;
     if (bestMove != null) {
       _applyMove(bestMove);
     } else {

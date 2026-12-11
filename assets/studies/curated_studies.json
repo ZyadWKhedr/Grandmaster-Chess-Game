@@ -1,88 +1,960 @@
 [
   {
+    "id": "napoleon_attack",
+    "eco": "C20",
+    "category": "gambits_attacks",
+    "movesLine": "1. e4 e5 2. Qf3 Nc6 3. Bc4 Nf6",
+    "titleKey": "study_napoleon_attack_name",
+    "summaryKey": "study_napoleon_attack_summary",
+    "title": "Napoleon Attack",
+    "chapters": [
+      {
+        "titleKey": "study_napoleon_attack_name",
+        "title": "Napoleon Attack",
+        "steps": [
+          {
+            "uci": "e2e4",
+            "san": "1. e4",
+            "commentKey": "s_napoleon_attack_1",
+            "comment": "Claim central space and open diagonals."
+          },
+          {
+            "uci": "e7e5",
+            "san": "1... e5",
+            "commentKey": "s_napoleon_attack_2",
+            "comment": "Black mirrors central control."
+          },
+          {
+            "uci": "d1f3",
+            "san": "2. Qf3",
+            "commentKey": "s_napoleon_attack_3",
+            "comment": "Napoleon Attack: eyes f7 early, but exposes the Queen."
+          },
+          {
+            "uci": "b8c6",
+            "san": "2... Nc6",
+            "commentKey": "s_napoleon_attack_4",
+            "comment": "Develop toward the center and eye d4 (...Nd4)."
+          },
+          {
+            "uci": "f1c4",
+            "san": "3. Bc4",
+            "commentKey": "s_napoleon_attack_5",
+            "comment": "Threatens Qxf7# Scholar's Mate."
+          },
+          {
+            "uci": "g8f6",
+            "san": "3... Nf6",
+            "commentKey": "s_napoleon_attack_6",
+            "comment": "Blocks f7 cleanly and prepares ...Nd4 with tempo."
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "italian_game",
-    "title": "Italian Game",
-    "subtitle": "Control the center & target f7",
+    "eco": "C50",
+    "category": "popular",
+    "movesLine": "1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5",
+    "titleKey": "study_italian_game_name",
+    "summaryKey": "study_italian_game_summary",
+    "title": "Italian Game: Giuoco Piano",
     "chapters": [
       {
-        "title": "Giuoco Piano Setup",
+        "titleKey": "study_italian_game_name",
+        "title": "Italian Game: Giuoco Piano",
         "steps": [
-          {"uci": "e2e4", "san": "1. e4", "comment": "Claim the center and open lines for the queen and bishop."},
-          {"uci": "e7e5", "san": "1... e5", "comment": "Black mirrors the central control."},
-          {"uci": "g1f3", "san": "2. Nf3", "comment": "Develop the knight with tempo against e5."},
-          {"uci": "b8c6", "san": "2... Nc6", "comment": "Black defends e5 naturally."},
-          {"uci": "f1c4", "san": "3. Bc4", "comment": "The Italian Bishop eyes the vulnerable f7 square."},
-          {"uci": "f8c5", "san": "3... Bc5", "comment": "Giuoco Piano: balanced, classical development."}
+          {
+            "uci": "e2e4",
+            "san": "1. e4",
+            "commentKey": "s_italian_game_1",
+            "comment": "Claim the center and open lines for queen and bishop."
+          },
+          {
+            "uci": "e7e5",
+            "san": "1... e5",
+            "commentKey": "s_italian_game_2",
+            "comment": "Black matches central space."
+          },
+          {
+            "uci": "g1f3",
+            "san": "2. Nf3",
+            "commentKey": "s_italian_game_3",
+            "comment": "Develop knight and attack e5."
+          },
+          {
+            "uci": "b8c6",
+            "san": "2... Nc6",
+            "commentKey": "s_italian_game_4",
+            "comment": "Defend e5 while developing."
+          },
+          {
+            "uci": "f1c4",
+            "san": "3. Bc4",
+            "commentKey": "s_italian_game_5",
+            "comment": "Aim the bishop at the vulnerable f7 square."
+          },
+          {
+            "uci": "f8c5",
+            "san": "3... Bc5",
+            "commentKey": "s_italian_game_6",
+            "comment": "Giuoco Piano: balanced, classical fight."
+          }
         ]
       }
     ]
   },
   {
-    "id": "caro_kann",
-    "title": "Caro-Kann Defense",
-    "subtitle": "Rock-solid structure against 1. e4",
+    "id": "ruy_lopez",
+    "eco": "C60",
+    "category": "popular",
+    "movesLine": "1. e4 e5 2. Nf3 Nc6 3. Bb5",
+    "titleKey": "study_ruy_lopez_name",
+    "summaryKey": "study_ruy_lopez_summary",
+    "title": "Ruy Lopez",
     "chapters": [
       {
-        "title": "Classical Main Line",
+        "titleKey": "study_ruy_lopez_name",
+        "title": "Ruy Lopez",
         "steps": [
-          {"uci": "e2e4", "san": "1. e4", "comment": "White opens with the king's pawn."},
-          {"uci": "c7c6", "san": "1... c6", "comment": "Prepare ...d5 while keeping the c8 bishop free."},
-          {"uci": "d2d4", "san": "2. d4", "comment": "White builds a full pawn center."},
-          {"uci": "d7d5", "san": "2... d5", "comment": "Challenge White's center immediately."}
-        ]
-      }
-    ]
-  },
-  {
-    "id": "queens_gambit",
-    "title": "Queen's Gambit",
-    "subtitle": "Classical central pressure with 2. c4",
-    "chapters": [
-      {
-        "title": "Declined Setup",
-        "steps": [
-          {"uci": "d2d4", "san": "1. d4", "comment": "Occupy d4 with protection from the queen."},
-          {"uci": "d7d5", "san": "1... d5", "comment": "Prevent e4 and stake a claim in the center."},
-          {"uci": "c2c4", "san": "2. c4", "comment": "Attack d5 from the flank to gain central influence."},
-          {"uci": "e7e6", "san": "2... e6", "comment": "Queen's Gambit Declined: solidify d5."}
+          {
+            "uci": "e2e4",
+            "san": "1. e4",
+            "commentKey": "s_ruy_lopez_1",
+            "comment": "Open with the king's pawn."
+          },
+          {
+            "uci": "e7e5",
+            "san": "1... e5",
+            "commentKey": "s_ruy_lopez_2",
+            "comment": "Black stakes a central claim."
+          },
+          {
+            "uci": "g1f3",
+            "san": "2. Nf3",
+            "commentKey": "s_ruy_lopez_3",
+            "comment": "Attack the e5 pawn."
+          },
+          {
+            "uci": "b8c6",
+            "san": "2... Nc6",
+            "commentKey": "s_ruy_lopez_4",
+            "comment": "Natural defense of e5."
+          },
+          {
+            "uci": "f1b5",
+            "san": "3. Bb5",
+            "commentKey": "s_ruy_lopez_5",
+            "comment": "Ruy Lopez: indirect pressure on e5 and fast castling."
+          }
         ]
       }
     ]
   },
   {
     "id": "sicilian_najdorf",
-    "title": "Sicilian Najdorf",
-    "subtitle": "Sharp, dynamic counterattacking chess",
+    "eco": "B90",
+    "category": "popular",
+    "movesLine": "1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 a6",
+    "titleKey": "study_sicilian_najdorf_name",
+    "summaryKey": "study_sicilian_najdorf_summary",
+    "title": "Sicilian Defense: Najdorf",
     "chapters": [
       {
-        "title": "The Najdorf 5...a6",
+        "titleKey": "study_sicilian_najdorf_name",
+        "title": "Sicilian Defense: Najdorf",
         "steps": [
-          {"uci": "e2e4", "san": "1. e4", "comment": "White grabs central space."},
-          {"uci": "c7c5", "san": "1... c5", "comment": "Asymmetrical fight for the d4 square."},
-          {"uci": "g1f3", "san": "2. Nf3", "comment": "Prepare d4."},
-          {"uci": "d7d6", "san": "2... d6", "comment": "Control e5 and open the c8 bishop."},
-          {"uci": "d2d4", "san": "3. d4", "comment": "Open the center."},
-          {"uci": "c5d4", "san": "3... cxd4", "comment": "Trade flank pawn for center pawn."},
-          {"uci": "f3d4", "san": "4. Nxd4", "comment": "Recapture centrally."},
-          {"uci": "g8f6", "san": "4... Nf6", "comment": "Attack e4."},
-          {"uci": "b1c3", "san": "5. Nc3", "comment": "Defend e4."},
-          {"uci": "a7a6", "san": "5... a6", "comment": "The Najdorf move: stop Bb5/Nb5 and prepare ...e5 or ...b5."}
+          {
+            "uci": "e2e4",
+            "san": "1. e4",
+            "commentKey": "s_sicilian_najdorf_1",
+            "comment": "White grabs central space."
+          },
+          {
+            "uci": "c7c5",
+            "san": "1... c5",
+            "commentKey": "s_sicilian_najdorf_2",
+            "comment": "Asymmetrical fight for d4."
+          },
+          {
+            "uci": "g1f3",
+            "san": "2. Nf3",
+            "commentKey": "s_sicilian_najdorf_3",
+            "comment": "Prepare d4."
+          },
+          {
+            "uci": "d7d6",
+            "san": "2... d6",
+            "commentKey": "s_sicilian_najdorf_4",
+            "comment": "Control e5 and free the c8 bishop."
+          },
+          {
+            "uci": "d2d4",
+            "san": "3. d4",
+            "commentKey": "s_sicilian_najdorf_5",
+            "comment": "Open central files."
+          },
+          {
+            "uci": "c5d4",
+            "san": "3... cxd4",
+            "commentKey": "s_sicilian_najdorf_6",
+            "comment": "Trade flank pawn for center pawn."
+          },
+          {
+            "uci": "f3d4",
+            "san": "4. Nxd4",
+            "commentKey": "s_sicilian_najdorf_7",
+            "comment": "Recapture centrally."
+          },
+          {
+            "uci": "g8f6",
+            "san": "4... Nf6",
+            "commentKey": "s_sicilian_najdorf_8",
+            "comment": "Attack e4 immediately."
+          },
+          {
+            "uci": "b1c3",
+            "san": "5. Nc3",
+            "commentKey": "s_sicilian_najdorf_9",
+            "comment": "Defend e4."
+          },
+          {
+            "uci": "a7a6",
+            "san": "5... a6",
+            "commentKey": "s_sicilian_najdorf_10",
+            "comment": "The Najdorf: stop Bb5/Nb5 and prepare ...e5 or ...b5."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "queens_gambit",
+    "eco": "D06",
+    "category": "popular",
+    "movesLine": "1. d4 d5 2. c4",
+    "titleKey": "study_queens_gambit_name",
+    "summaryKey": "study_queens_gambit_summary",
+    "title": "Queen's Gambit",
+    "chapters": [
+      {
+        "titleKey": "study_queens_gambit_name",
+        "title": "Queen's Gambit",
+        "steps": [
+          {
+            "uci": "d2d4",
+            "san": "1. d4",
+            "commentKey": "s_queens_gambit_1",
+            "comment": "Occupy d4 with queen protection."
+          },
+          {
+            "uci": "d7d5",
+            "san": "1... d5",
+            "commentKey": "s_queens_gambit_2",
+            "comment": "Prevent e4 and claim the center."
+          },
+          {
+            "uci": "c2c4",
+            "san": "2. c4",
+            "commentKey": "s_queens_gambit_3",
+            "comment": "Flank attack on d5 to gain central control."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "london_system",
+    "eco": "D00",
+    "category": "popular",
+    "movesLine": "1. d4 d5 2. Nf3 Nf6 3. Bf4",
+    "titleKey": "study_london_system_name",
+    "summaryKey": "study_london_system_summary",
+    "title": "London System",
+    "chapters": [
+      {
+        "titleKey": "study_london_system_name",
+        "title": "London System",
+        "steps": [
+          {
+            "uci": "d2d4",
+            "san": "1. d4",
+            "commentKey": "s_london_system_1",
+            "comment": "Stake a central claim."
+          },
+          {
+            "uci": "d7d5",
+            "san": "1... d5",
+            "commentKey": "s_london_system_2",
+            "comment": "Symmetrical response."
+          },
+          {
+            "uci": "g1f3",
+            "san": "2. Nf3",
+            "commentKey": "s_london_system_3",
+            "comment": "Control e5 and d4."
+          },
+          {
+            "uci": "g8f6",
+            "san": "2... Nf6",
+            "commentKey": "s_london_system_4",
+            "comment": "Develop toward the center."
+          },
+          {
+            "uci": "c1f4",
+            "san": "3. Bf4",
+            "commentKey": "s_london_system_5",
+            "comment": "London Bishop claims the b8-h2 diagonal before e3."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "french_defense",
+    "eco": "C00",
+    "category": "popular",
+    "movesLine": "1. e4 e6 2. d4 d5",
+    "titleKey": "study_french_defense_name",
+    "summaryKey": "study_french_defense_summary",
+    "title": "French Defense",
+    "chapters": [
+      {
+        "titleKey": "study_french_defense_name",
+        "title": "French Defense",
+        "steps": [
+          {
+            "uci": "e2e4",
+            "san": "1. e4",
+            "commentKey": "s_french_defense_1",
+            "comment": "White opens the king's pawn."
+          },
+          {
+            "uci": "e7e6",
+            "san": "1... e6",
+            "commentKey": "s_french_defense_2",
+            "comment": "Prepare ...d5 with solid support."
+          },
+          {
+            "uci": "d2d4",
+            "san": "2. d4",
+            "commentKey": "s_french_defense_3",
+            "comment": "Full pawn center."
+          },
+          {
+            "uci": "d7d5",
+            "san": "2... d5",
+            "commentKey": "s_french_defense_4",
+            "comment": "Strike e4 immediately."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "caro_kann",
+    "eco": "B10",
+    "category": "popular",
+    "movesLine": "1. e4 c6 2. d4 d5",
+    "titleKey": "study_caro_kann_name",
+    "summaryKey": "study_caro_kann_summary",
+    "title": "Caro-Kann Defense",
+    "chapters": [
+      {
+        "titleKey": "study_caro_kann_name",
+        "title": "Caro-Kann Defense",
+        "steps": [
+          {
+            "uci": "e2e4",
+            "san": "1. e4",
+            "commentKey": "s_caro_kann_1",
+            "comment": "Open with the king's pawn."
+          },
+          {
+            "uci": "c7c6",
+            "san": "1... c6",
+            "commentKey": "s_caro_kann_2",
+            "comment": "Support ...d5 without blocking the c8 bishop."
+          },
+          {
+            "uci": "d2d4",
+            "san": "2. d4",
+            "commentKey": "s_caro_kann_3",
+            "comment": "Build a two-pawn center."
+          },
+          {
+            "uci": "d7d5",
+            "san": "2... d5",
+            "commentKey": "s_caro_kann_4",
+            "comment": "Challenge White's center."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "kings_indian",
+    "eco": "E60",
+    "category": "popular",
+    "movesLine": "1. d4 Nf6 2. c4 g6 3. Nc3 Bg7",
+    "titleKey": "study_kings_indian_name",
+    "summaryKey": "study_kings_indian_summary",
+    "title": "King's Indian Defense",
+    "chapters": [
+      {
+        "titleKey": "study_kings_indian_name",
+        "title": "King's Indian Defense",
+        "steps": [
+          {
+            "uci": "d2d4",
+            "san": "1. d4",
+            "commentKey": "s_kings_indian_1",
+            "comment": "Central space."
+          },
+          {
+            "uci": "g8f6",
+            "san": "1... Nf6",
+            "commentKey": "s_kings_indian_2",
+            "comment": "Prevent e4 flexibly."
+          },
+          {
+            "uci": "c2c4",
+            "san": "2. c4",
+            "commentKey": "s_kings_indian_3",
+            "comment": "Gain queenside space."
+          },
+          {
+            "uci": "g7g6",
+            "san": "2... g6",
+            "commentKey": "s_kings_indian_4",
+            "comment": "Prepare to fianchetto the bishop."
+          },
+          {
+            "uci": "b1c3",
+            "san": "3. Nc3",
+            "commentKey": "s_kings_indian_5",
+            "comment": "Prepare e4."
+          },
+          {
+            "uci": "f8g7",
+            "san": "3... Bg7",
+            "commentKey": "s_kings_indian_6",
+            "comment": "Powerful dark-squared bishop eyeing the center."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "english_opening",
+    "eco": "A10",
+    "category": "popular",
+    "movesLine": "1. c4",
+    "titleKey": "study_english_opening_name",
+    "summaryKey": "study_english_opening_summary",
+    "title": "English Opening",
+    "chapters": [
+      {
+        "titleKey": "study_english_opening_name",
+        "title": "English Opening",
+        "steps": [
+          {
+            "uci": "c2c4",
+            "san": "1. c4",
+            "commentKey": "s_english_opening_1",
+            "comment": "Control d5 and keep central pawn options open."
+          },
+          {
+            "uci": "e7e5",
+            "san": "1... e5",
+            "commentKey": "s_english_opening_2",
+            "comment": "Reversed Sicilian structure."
+          },
+          {
+            "uci": "b1c3",
+            "san": "2. Nc3",
+            "commentKey": "s_english_opening_3",
+            "comment": "Reinforce d5."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "scandinavian_defense",
+    "eco": "B01",
+    "category": "gambits_attacks",
+    "movesLine": "1. e4 d5 2. exd5 Qxd5",
+    "titleKey": "study_scandinavian_defense_name",
+    "summaryKey": "study_scandinavian_defense_summary",
+    "title": "Scandinavian Defense",
+    "chapters": [
+      {
+        "titleKey": "study_scandinavian_defense_name",
+        "title": "Scandinavian Defense",
+        "steps": [
+          {
+            "uci": "e2e4",
+            "san": "1. e4",
+            "commentKey": "s_scandinavian_defense_1",
+            "comment": "King's pawn opening."
+          },
+          {
+            "uci": "d7d5",
+            "san": "1... d5",
+            "commentKey": "s_scandinavian_defense_2",
+            "comment": "Challenge e4 immediately."
+          },
+          {
+            "uci": "e4d5",
+            "san": "2. exd5",
+            "commentKey": "s_scandinavian_defense_3",
+            "comment": "Capture the central pawn."
+          },
+          {
+            "uci": "d8d5",
+            "san": "2... Qxd5",
+            "commentKey": "s_scandinavian_defense_4",
+            "comment": "Recapture with the queen before retreating to a5."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "scotch_game",
+    "eco": "C44",
+    "category": "gambits_attacks",
+    "movesLine": "1. e4 e5 2. Nf3 Nc6 3. d4 exd4 4. Nxd4",
+    "titleKey": "study_scotch_game_name",
+    "summaryKey": "study_scotch_game_summary",
+    "title": "Scotch Game",
+    "chapters": [
+      {
+        "titleKey": "study_scotch_game_name",
+        "title": "Scotch Game",
+        "steps": [
+          {
+            "uci": "e2e4",
+            "san": "1. e4",
+            "commentKey": "s_scotch_game_1",
+            "comment": "Central pawn."
+          },
+          {
+            "uci": "e7e5",
+            "san": "1... e5",
+            "commentKey": "s_scotch_game_2",
+            "comment": "Mirror e4."
+          },
+          {
+            "uci": "g1f3",
+            "san": "2. Nf3",
+            "commentKey": "s_scotch_game_3",
+            "comment": "Attack e5."
+          },
+          {
+            "uci": "b8c6",
+            "san": "2... Nc6",
+            "commentKey": "s_scotch_game_4",
+            "comment": "Defend e5."
+          },
+          {
+            "uci": "d2d4",
+            "san": "3. d4",
+            "commentKey": "s_scotch_game_5",
+            "comment": "Scotch Game: open the center right away."
+          },
+          {
+            "uci": "e5d4",
+            "san": "3... exd4",
+            "commentKey": "s_scotch_game_6",
+            "comment": "Forced central capture."
+          },
+          {
+            "uci": "f3d4",
+            "san": "4. Nxd4",
+            "commentKey": "s_scotch_game_7",
+            "comment": "Active central knight."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "petrov_defense",
+    "eco": "C42",
+    "category": "popular",
+    "movesLine": "1. e4 e5 2. Nf3 Nf6",
+    "titleKey": "study_petrov_defense_name",
+    "summaryKey": "study_petrov_defense_summary",
+    "title": "Petrov's Defense",
+    "chapters": [
+      {
+        "titleKey": "study_petrov_defense_name",
+        "title": "Petrov's Defense",
+        "steps": [
+          {
+            "uci": "e2e4",
+            "san": "1. e4",
+            "commentKey": "s_petrov_defense_1",
+            "comment": "King's pawn."
+          },
+          {
+            "uci": "e7e5",
+            "san": "1... e5",
+            "commentKey": "s_petrov_defense_2",
+            "comment": "Central symmetry."
+          },
+          {
+            "uci": "g1f3",
+            "san": "2. Nf3",
+            "commentKey": "s_petrov_defense_3",
+            "comment": "Attack e5."
+          },
+          {
+            "uci": "g8f6",
+            "san": "2... Nf6",
+            "commentKey": "s_petrov_defense_4",
+            "comment": "Counterattack e4 instead of defending passively."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pirc_defense",
+    "eco": "B07",
+    "category": "popular",
+    "movesLine": "1. e4 d6 2. d4 Nf6 3. Nc3 g6",
+    "titleKey": "study_pirc_defense_name",
+    "summaryKey": "study_pirc_defense_summary",
+    "title": "Pirc Defense",
+    "chapters": [
+      {
+        "titleKey": "study_pirc_defense_name",
+        "title": "Pirc Defense",
+        "steps": [
+          {
+            "uci": "e2e4",
+            "san": "1. e4",
+            "commentKey": "s_pirc_defense_1",
+            "comment": "Central space."
+          },
+          {
+            "uci": "d7d6",
+            "san": "1... d6",
+            "commentKey": "s_pirc_defense_2",
+            "comment": "Prepare ...Nf6 and ...g6."
+          },
+          {
+            "uci": "d2d4",
+            "san": "2. d4",
+            "commentKey": "s_pirc_defense_3",
+            "comment": "Claim full center."
+          },
+          {
+            "uci": "g8f6",
+            "san": "2... Nf6",
+            "commentKey": "s_pirc_defense_4",
+            "comment": "Attack e4."
+          },
+          {
+            "uci": "b1c3",
+            "san": "3. Nc3",
+            "commentKey": "s_pirc_defense_5",
+            "comment": "Defend e4."
+          },
+          {
+            "uci": "g7g6",
+            "san": "3... g6",
+            "commentKey": "s_pirc_defense_6",
+            "comment": "Fianchetto setup to strike the center later."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "nimzo_indian",
+    "eco": "E20",
+    "category": "popular",
+    "movesLine": "1. d4 Nf6 2. c4 e6 3. Nc3 Bb4",
+    "titleKey": "study_nimzo_indian_name",
+    "summaryKey": "study_nimzo_indian_summary",
+    "title": "Nimzo-Indian Defense",
+    "chapters": [
+      {
+        "titleKey": "study_nimzo_indian_name",
+        "title": "Nimzo-Indian Defense",
+        "steps": [
+          {
+            "uci": "d2d4",
+            "san": "1. d4",
+            "commentKey": "s_nimzo_indian_1",
+            "comment": "Queen's pawn."
+          },
+          {
+            "uci": "g8f6",
+            "san": "1... Nf6",
+            "commentKey": "s_nimzo_indian_2",
+            "comment": "Control e4 and d5."
+          },
+          {
+            "uci": "c2c4",
+            "san": "2. c4",
+            "commentKey": "s_nimzo_indian_3",
+            "comment": "Expand on the queenside."
+          },
+          {
+            "uci": "e7e6",
+            "san": "2... e6",
+            "commentKey": "s_nimzo_indian_4",
+            "comment": "Open the f8 bishop."
+          },
+          {
+            "uci": "b1c3",
+            "san": "3. Nc3",
+            "commentKey": "s_nimzo_indian_5",
+            "comment": "Develop knight."
+          },
+          {
+            "uci": "f8b4",
+            "san": "3... Bb4",
+            "commentKey": "s_nimzo_indian_6",
+            "comment": "Pin the knight and fight for e4."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "slav_defense",
+    "eco": "D10",
+    "category": "popular",
+    "movesLine": "1. d4 d5 2. c4 c6",
+    "titleKey": "study_slav_defense_name",
+    "summaryKey": "study_slav_defense_summary",
+    "title": "Slav Defense",
+    "chapters": [
+      {
+        "titleKey": "study_slav_defense_name",
+        "title": "Slav Defense",
+        "steps": [
+          {
+            "uci": "d2d4",
+            "san": "1. d4",
+            "commentKey": "s_slav_defense_1",
+            "comment": "Central pawn."
+          },
+          {
+            "uci": "d7d5",
+            "san": "1... d5",
+            "commentKey": "s_slav_defense_2",
+            "comment": "Match d4."
+          },
+          {
+            "uci": "c2c4",
+            "san": "2. c4",
+            "commentKey": "s_slav_defense_3",
+            "comment": "Attack d5."
+          },
+          {
+            "uci": "c7c6",
+            "san": "2... c6",
+            "commentKey": "s_slav_defense_4",
+            "comment": "Solidly reinforce d5 without blocking c8."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "fried_liver",
+    "eco": "C57",
+    "category": "gambits_attacks",
+    "movesLine": "1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. Ng5 d5 5. exd5 Nxd5 6. Nxf7",
+    "titleKey": "study_fried_liver_name",
+    "summaryKey": "study_fried_liver_summary",
+    "title": "Fried Liver Attack",
+    "chapters": [
+      {
+        "titleKey": "study_fried_liver_name",
+        "title": "Fried Liver Attack",
+        "steps": [
+          {
+            "uci": "e2e4",
+            "san": "1. e4",
+            "commentKey": "s_fried_liver_1",
+            "comment": "Open center."
+          },
+          {
+            "uci": "e7e5",
+            "san": "1... e5",
+            "commentKey": "s_fried_liver_2",
+            "comment": "Symmetric."
+          },
+          {
+            "uci": "g1f3",
+            "san": "2. Nf3",
+            "commentKey": "s_fried_liver_3",
+            "comment": "Attack e5."
+          },
+          {
+            "uci": "b8c6",
+            "san": "2... Nc6",
+            "commentKey": "s_fried_liver_4",
+            "comment": "Defend e5."
+          },
+          {
+            "uci": "f1c4",
+            "san": "3. Bc4",
+            "commentKey": "s_fried_liver_5",
+            "comment": "Aim at f7."
+          },
+          {
+            "uci": "g8f6",
+            "san": "3... Nf6",
+            "commentKey": "s_fried_liver_6",
+            "comment": "Two Knights Defense."
+          },
+          {
+            "uci": "f3g5",
+            "san": "4. Ng5",
+            "commentKey": "s_fried_liver_7",
+            "comment": "Double attack on f7."
+          },
+          {
+            "uci": "d7d5",
+            "san": "4... d5",
+            "commentKey": "s_fried_liver_8",
+            "comment": "Block the bishop."
+          },
+          {
+            "uci": "e4d5",
+            "san": "5. exd5",
+            "commentKey": "s_fried_liver_9",
+            "comment": "Capture d5."
+          },
+          {
+            "uci": "f6d5",
+            "san": "5... Nxd5",
+            "commentKey": "s_fried_liver_10",
+            "comment": "Invites the Fried Liver sacrifice."
+          },
+          {
+            "uci": "g5f7",
+            "san": "6. Nxf7",
+            "commentKey": "s_fried_liver_11",
+            "comment": "Sacrifice on f7! Forces Kxf7 followed by Qf3+."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "kings_gambit",
+    "eco": "C30",
+    "category": "gambits_attacks",
+    "movesLine": "1. e4 e5 2. f4",
+    "titleKey": "study_kings_gambit_name",
+    "summaryKey": "study_kings_gambit_summary",
+    "title": "King's Gambit",
+    "chapters": [
+      {
+        "titleKey": "study_kings_gambit_name",
+        "title": "King's Gambit",
+        "steps": [
+          {
+            "uci": "e2e4",
+            "san": "1. e4",
+            "commentKey": "s_kings_gambit_1",
+            "comment": "Central space."
+          },
+          {
+            "uci": "e7e5",
+            "san": "1... e5",
+            "commentKey": "s_kings_gambit_2",
+            "comment": "Central reply."
+          },
+          {
+            "uci": "f2f4",
+            "san": "2. f4",
+            "commentKey": "s_kings_gambit_3",
+            "comment": "Deflect Black's e5 pawn and open lines for attack."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "vienna_game",
+    "eco": "C25",
+    "category": "gambits_attacks",
+    "movesLine": "1. e4 e5 2. Nc3",
+    "titleKey": "study_vienna_game_name",
+    "summaryKey": "study_vienna_game_summary",
+    "title": "Vienna Game",
+    "chapters": [
+      {
+        "titleKey": "study_vienna_game_name",
+        "title": "Vienna Game",
+        "steps": [
+          {
+            "uci": "e2e4",
+            "san": "1. e4",
+            "commentKey": "s_vienna_game_1",
+            "comment": "King's pawn."
+          },
+          {
+            "uci": "e7e5",
+            "san": "1... e5",
+            "commentKey": "s_vienna_game_2",
+            "comment": "Mirror center."
+          },
+          {
+            "uci": "b1c3",
+            "san": "2. Nc3",
+            "commentKey": "s_vienna_game_3",
+            "comment": "Control d5/e4 and prepare f4."
+          }
         ]
       }
     ]
   },
   {
     "id": "endgame_fundamentals",
+    "eco": "END",
+    "category": "endgames",
+    "movesLine": "1. Kf2 Kf4 2. e3+",
+    "titleKey": "study_endgame_fundamentals_name",
+    "summaryKey": "study_endgame_fundamentals_summary",
     "title": "Endgame Fundamentals",
-    "subtitle": "Opposition & King Activity",
     "chapters": [
       {
-        "title": "Active King Principle",
+        "titleKey": "study_endgame_fundamentals_name",
+        "title": "Endgame Fundamentals",
         "steps": [
-          {"uci": "e2e4", "san": "1. e4", "comment": "Centralize early to prepare open endgame lines."},
-          {"uci": "e7e5", "san": "1... e5", "comment": "Equal central space."},
-          {"uci": "g1f3", "san": "2. Nf3", "comment": "Develop toward the center."}
-        ]
+          {
+            "uci": "e1f2",
+            "san": "1. Kf2",
+            "commentKey": "s_endgame_fundamentals_1",
+            "comment": "Activate your king toward the center before pushing the pawn."
+          },
+          {
+            "uci": "e5f4",
+            "san": "1... Kf4",
+            "commentKey": "s_endgame_fundamentals_2",
+            "comment": "Black tries to seize the opposition and block the king."
+          },
+          {
+            "uci": "e2e3",
+            "san": "2. e3+",
+            "commentKey": "s_endgame_fundamentals_3",
+            "comment": "Advance the pawn with check, keeping the king in support."
+          }
+        ],
+        "fen": "8/8/8/4k3/8/8/4P3/4K3 w - - 0 1"
       }
     ]
   }

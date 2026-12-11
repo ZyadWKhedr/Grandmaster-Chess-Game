@@ -9,7 +9,7 @@ import 'package:grandmaster_chess/features/gameplay/domain/services/game_analyze
 import 'package:grandmaster_chess/features/gameplay/domain/services/match_outcome_resolver.dart';
 import 'package:grandmaster_chess/features/gameplay/presentation/providers/chess_game_notifier.dart';
 import 'package:grandmaster_chess/features/gameplay/presentation/providers/game_state.dart';
-import 'package:grandmaster_chess/features/gameplay/presentation/widgets/game_report/mistake_review_dialog.dart';
+import 'package:grandmaster_chess/features/gameplay/presentation/pages/mistake_review_screen.dart';
 import 'package:grandmaster_chess/features/gameplay/presentation/widgets/game_report/player_report_section.dart';
 import 'package:grandmaster_chess/features/gameplay/presentation/widgets/game_report/report_action_buttons.dart';
 import 'package:grandmaster_chess/features/gameplay/presentation/widgets/game_report/report_dialog_header.dart';
@@ -140,7 +140,14 @@ class _PostGameSummarySheetState extends ConsumerState<PostGameSummarySheet>
               hasMistakes: mistakes.isNotEmpty,
               onPrimaryTap: () {
                 if (mistakes.isNotEmpty) {
-                  MistakeReviewDialog.show(context, mistakes);
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => MistakeReviewScreen(
+                        mistakes: mistakes,
+                        playerColor: state.playerColor,
+                      ),
+                    ),
+                  );
                 } else {
                   playAgain();
                 }

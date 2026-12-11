@@ -10,7 +10,7 @@ import '../../../puzzles/presentation/pages/puzzle_screen.dart';
 import '../widgets/learn_hub_widgets.dart';
 import 'chess_basics_screen.dart';
 import 'coordinate_trainer_screen.dart';
-import 'study_viewer_screen.dart';
+import 'opening_studies_catalog_screen.dart';
 
 class LearnHubScreen extends ConsumerWidget {
   const LearnHubScreen({super.key});
@@ -62,7 +62,7 @@ class LearnHubScreen extends ConsumerWidget {
         body: ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            const LearnSectionLabel('FUNDAMENTALS & VISION'),
+            LearnSectionLabel('fundamentals_and_vision'.tr()),
             LearnMenuCard(
               children: [
                 LearnMenuRow(
@@ -96,7 +96,7 @@ class LearnHubScreen extends ConsumerWidget {
                   subtitle: 'opening_studies_sub'.tr(),
                   onTap: () => Navigator.of(context).push(
                     MaterialPageRoute(
-                      builder: (_) => const StudyViewerScreen(),
+                      builder: (_) => const OpeningStudiesCatalogScreen(),
                     ),
                   ),
                 ),
@@ -107,18 +107,18 @@ class LearnHubScreen extends ConsumerWidget {
             LearnMenuCard(
               children: [
                 for (final item in const [
-                  ('Pins', 'pin', Icons.push_pin_outlined),
-                  ('Forks', 'fork', Icons.call_split_rounded),
-                  ('Skewers', 'skewer', Icons.trending_flat_rounded),
-                  ('Back-Rank Mates', 'backRank', Icons.looks_one_outlined),
-                  ('Endgames', 'endgame', Icons.hourglass_bottom_rounded),
+                  ('tactic_pins', 'pin', Icons.push_pin_outlined),
+                  ('tactic_forks', 'fork', Icons.call_split_rounded),
+                  ('tactic_skewers', 'skewer', Icons.trending_flat_rounded),
+                  ('tactic_back_rank_mates', 'backRank', Icons.looks_one_outlined),
+                  ('tactic_endgames', 'endgame', Icons.hourglass_bottom_rounded),
                 ]) ...[
-                  if (item.$1 != 'Pins')
+                  if (item.$1 != 'tactic_pins')
                     Divider(height: 0.5, indent: 56, color: c.borderHairline),
                   LearnMenuRow(
                     icon: item.$3,
                     iconBg: c.primaryCta,
-                    title: item.$1,
+                    title: item.$1.tr(),
                     subtitle: 'interactive_tactical_drills'.tr(),
                     onTap: () => _openThemePractice(context, puzzles, item.$2),
                   ),

@@ -18,5 +18,13 @@
     "Scacco matto! La resistenza è matematicamente inutile.",
     "Sembrava quasi una partita tutorial.",
     "Bella partita! Alla prossima rivincita."
+  ],
+  "botExcuse": [
+    "Colpo di fortuna. Non montarti la testa.",
+    "Stavo solo testando la tua capacità di calcolo.",
+    "Ok, mossa decente... per un essere umano.",
+    "I miei circuiti sono scivolati per un millisecondo.",
+    "Goditi questo vantaggio finché dura.",
+    "Hai sbirciato un motore per caso?"
   ]
 }

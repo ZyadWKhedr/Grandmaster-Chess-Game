@@ -74,7 +74,7 @@ class DifficultySelectionDialog extends StatelessWidget {
             ),
             SizedBox(height: 12.h),
             _DifficultyOption(
-              difficulty: Difficulty.master,
+              difficulty: Difficulty.expert,
               label: 'master'.tr(),
               subtitle: 'hard'.tr(),
               icon: Icons.military_tech_outlined,

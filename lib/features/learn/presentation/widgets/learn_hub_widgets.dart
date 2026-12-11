@@ -31,12 +31,13 @@ class LearnMenuCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.appColors;
-    return Container(
-      decoration: BoxDecoration(
-        color: c.surfaceElevated,
+    return Material(
+      color: c.surfaceElevated,
+      shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: c.borderHairline),
+        side: BorderSide(color: c.borderHairline),
       ),
+      clipBehavior: Clip.antiAlias,
       child: Column(children: children),
     );
   }

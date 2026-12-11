@@ -60,16 +60,16 @@ class MatchMenuSheet extends ConsumerWidget {
     final state = ref.watch(chessGameProvider);
     final notifier = ref.read(chessGameProvider.notifier);
 
-    return Container(
-      padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 20.h),
-      decoration: BoxDecoration(
-        color: colors.surfaceElevated,
+    return Material(
+      color: colors.surfaceElevated,
+      shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20.r)),
-        border: Border(
-          top: BorderSide(color: colors.borderHairline, width: 1),
-        ),
+        side: BorderSide(color: colors.borderHairline, width: 1),
       ),
-      child: SafeArea(
+      clipBehavior: Clip.antiAlias,
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 20.h),
+        child: SafeArea(
         top: false,
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -128,6 +128,7 @@ class MatchMenuSheet extends ConsumerWidget {
             ),
           ],
         ),
+      ),
       ),
     );
   }

@@ -1,3 +1,6 @@
+import 'dart:ui' as ui;
+
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -26,13 +29,13 @@ class CoordinateTrainerScreen extends ConsumerWidget {
           backgroundColor: c.backgroundPrimary,
           elevation: 0,
           foregroundColor: c.textPrimary,
-          title: const Text(
-            'Coordinate Training',
-            style: TextStyle(fontWeight: FontWeight.w700, fontSize: 18),
+          title: Text(
+            'coordinate_training'.tr(),
+            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 18),
           ),
           actions: [
             IconButton(
-              tooltip: state.isBlackPerspective ? 'Black' : 'White',
+              tooltip: state.isBlackPerspective ? 'black'.tr() : 'white'.tr(),
               icon: Icon(
                 Icons.swap_vert_rounded,
                 color: state.isBlackPerspective ? c.primaryCta : c.textPrimary,
@@ -40,7 +43,9 @@ class CoordinateTrainerScreen extends ConsumerWidget {
               onPressed: notifier.togglePerspective,
             ),
             IconButton(
-              tooltip: state.hideCoordinates ? 'Show' : 'Hide',
+              tooltip: state.hideCoordinates
+                  ? 'coord_show_coords'.tr()
+                  : 'coord_hide_coords'.tr(),
               icon: Icon(
                 state.hideCoordinates
                     ? Icons.visibility_off_outlined
@@ -62,9 +67,11 @@ class CoordinateTrainerScreen extends ConsumerWidget {
                 const SizedBox(height: 12),
                 Expanded(
                   child: Center(
-                    child: AspectRatio(
-                      aspectRatio: 1,
-                      child: Container(
+                    child: Directionality(
+                      textDirection: ui.TextDirection.ltr,
+                      child: AspectRatio(
+                        aspectRatio: 1,
+                        child: Container(
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(8),
                           border: Border.all(color: c.borderHairline),
@@ -147,6 +154,7 @@ class CoordinateTrainerScreen extends ConsumerWidget {
                         ),
                       ),
                     ),
+                    ),
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -164,8 +172,10 @@ class CoordinateTrainerScreen extends ConsumerWidget {
                     onPressed: notifier.startDrill,
                     child: Text(
                       state.isRunning
-                          ? 'Restart 30s Drill'
-                          : (state.isFinished ? 'Play Again' : 'Start 30s Drill'),
+                          ? 'coord_restart_drill'.tr()
+                          : (state.isFinished
+                              ? 'play_again'.tr()
+                              : 'coord_start_drill'.tr()),
                       style: const TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w700,

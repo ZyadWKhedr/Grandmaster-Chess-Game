@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
@@ -20,13 +21,13 @@ class CoordinateStatsRow extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceAround,
         children: [
-          _StatItem(label: 'Time', value: '${state.remainingSeconds}s'),
-          _StatItem(label: 'Score', value: '${state.score}'),
+          _StatItem(label: 'coord_time'.tr(), value: '${state.remainingSeconds}s'),
+          _StatItem(label: 'coord_score'.tr(), value: '${state.score}'),
           _StatItem(
-            label: 'Accuracy',
+            label: 'accuracy'.tr(),
             value: '${state.accuracyPercent.toStringAsFixed(0)}%',
           ),
-          _StatItem(label: 'Best', value: '${state.bestScore}', isGold: true),
+          _StatItem(label: 'coord_best'.tr(), value: '${state.bestScore}', isGold: true),
         ],
       ),
     );
@@ -83,13 +84,15 @@ class CoordinatePromptBanner extends StatelessWidget {
         children: [
           Text(
             state.isRunning
-                ? 'Tap Square'
-                : (state.isFinished ? 'Time Up!' : 'Ready?'),
+                ? 'coord_tap_square'.tr()
+                : (state.isFinished ? 'coord_time_up'.tr() : 'coord_ready'.tr()),
             style: TextStyle(fontSize: 12, color: c.textSecondary),
           ),
           const SizedBox(height: 2),
           Text(
-            state.isFinished ? 'Final Score: ${state.score}' : state.targetSquare,
+            state.isFinished
+                ? 'coord_final_score'.tr(args: ['${state.score}'])
+                : state.targetSquare,
             style: TextStyle(
               fontSize: 28,
               fontWeight: FontWeight.w900,

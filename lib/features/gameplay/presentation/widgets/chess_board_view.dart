@@ -30,8 +30,10 @@ class ChessBoardView extends ConsumerWidget {
         ? state.isBoardFlipped
         : (state.playerColor == PieceColor.black) ^ state.isBoardFlipped;
 
-    return AspectRatio(
-      aspectRatio: 1,
+    return Directionality(
+      textDirection: TextDirection.ltr,
+      child: AspectRatio(
+        aspectRatio: 1,
       child: Container(
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(8.r),
@@ -162,6 +164,7 @@ class ChessBoardView extends ConsumerWidget {
             ),
           ),
         ),
+      ),
       ),
     );
   }

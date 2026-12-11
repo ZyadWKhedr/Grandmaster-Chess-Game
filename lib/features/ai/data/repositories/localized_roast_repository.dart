@@ -2,8 +2,9 @@ import 'dart:convert';
 import 'dart:math';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:grandmaster_chess/features/ai/domain/services/roast_selector_service.dart';
 
-enum RoastTrigger { playerBlunder, botCapture, botCheck, gameOverWin }
+enum RoastTrigger { playerBlunder, botCapture, botCheck, gameOverWin, botExcuse }
 
 class LocalizedRoastRepository {
   final Random _random = Random();
@@ -42,6 +43,24 @@ class LocalizedRoastRepository {
       }
       return const {};
     }
+  }
+
+  Future<List<String>> getPool({
+    required String languageCode,
+    required RoastMood mood,
+    List<String> customRoasts = const [],
+  }) async {
+    final bank = await _loadForLanguage(languageCode);
+    if (mood == RoastMood.botDefeatedExcuse) {
+      return bank[RoastTrigger.botExcuse.name] ?? const <String>[];
+    }
+    return <String>[
+      ...(bank[RoastTrigger.playerBlunder.name] ?? const <String>[]),
+      ...(bank[RoastTrigger.botCapture.name] ?? const <String>[]),
+      ...(bank[RoastTrigger.botCheck.name] ?? const <String>[]),
+      ...(bank[RoastTrigger.gameOverWin.name] ?? const <String>[]),
+      ...customRoasts,
+    ];
   }
 
   Future<String?> getRoast({

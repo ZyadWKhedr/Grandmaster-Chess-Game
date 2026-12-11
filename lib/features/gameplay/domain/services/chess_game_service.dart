@@ -1,9 +1,12 @@
+import 'dart:math' as math;
 import 'package:grandmaster_chess/features/gameplay/domain/entities/move_record.dart';
 import 'package:grandmaster_chess/features/gameplay/presentation/providers/game_state.dart';
 import 'package:grandmaster_chess/features/gameplay/domain/entities/board.dart';
 import 'package:grandmaster_chess/features/gameplay/domain/entities/move.dart';
 import 'package:grandmaster_chess/features/gameplay/domain/entities/piece.dart';
 import 'package:grandmaster_chess/features/gameplay/domain/entities/square_position.dart';
+import 'package:grandmaster_chess/features/gameplay/domain/services/accuracy_calculator.dart';
+import 'package:grandmaster_chess/features/gameplay/domain/services/board_fen_codec.dart';
 import 'package:grandmaster_chess/features/gameplay/domain/services/move_validator.dart';
 import 'package:grandmaster_chess/features/gameplay/domain/services/game_analyzer_service.dart';
 import 'package:grandmaster_chess/features/ai/domain/services/ai/chess_ai_service.dart';
@@ -14,8 +17,10 @@ import 'package:grandmaster_chess/features/ai/domain/services/ai_trash_talk_serv
 class ChessGameService {
   final MoveValidator _validator;
   final ChessAIService _aiService;
+  // ignore: unused_field
   final AiTrashTalkService _trashTalkService;
   final GameAnalyzerService _analyzer = GameAnalyzerService();
+  final math.Random _roastChanceRandom = math.Random();
 
   ChessGameService(this._validator, this._aiService, this._trashTalkService);
 
@@ -332,39 +337,9 @@ class ChessGameService {
       nextPositionCounts[positionKey] ?? 0,
     );
 
-    // --- AI CHAT LOGIC (CONTEXT-AWARE) ---
-    String? aiMessage;
-    if (state.gameMode == GameMode.pva && nextTurn == state.playerColor) {
-      final aiColor = state.playerColor == PieceColor.white
-          ? PieceColor.black
-          : PieceColor.white;
-      final prevEval = _aiService.evaluateBoardState(state.board, aiColor);
-      final currEval = _aiService.evaluateBoardState(nextBoard, aiColor);
-      final diff = currEval - prevEval;
-      final botCaptured =
-          (newWhiteCaptured.length + newBlackCaptured.length) >
-          (state.whiteCaptured.length + state.blackCaptured.length);
-
-      if (status == GameStatus.check ||
-          status == GameStatus.checkmate ||
-          botCaptured) {
-        aiMessage =
-            _trashTalkService.getComment(SarcasmType.botCaptureOrCheck);
-      } else if (diff > 250) {
-        aiMessage = _trashTalkService.getComment(SarcasmType.userBlunder);
-      } else if (diff < -200) {
-        aiMessage = _trashTalkService.getComment(SarcasmType.userGoodMove);
-      } else if (currEval > 700 && state.moveRecords.length > 20) {
-        aiMessage = _trashTalkService.getComment(SarcasmType.aiWinning);
-      } else if (currEval < -700 && state.moveRecords.length > 20) {
-        aiMessage = _trashTalkService.getComment(SarcasmType.aiLosing);
-      } else if (state.moveRecords.length <= 4) {
-        aiMessage = _trashTalkService.getComment(SarcasmType.openingOrDelay);
-      }
-    }
-
     // --- MOVE RECORD (WHITE-NORMALIZED -> PLAYER-PERSPECTIVE) ---
     List<MoveRecord> nextMoveRecords = List<MoveRecord>.from(state.moveRecords);
+    MoveRecord? latestRecord;
     if (evalBefore != null && movingPlayer != null) {
       final int evalAfter;
       if (status == GameStatus.checkmate) {
@@ -387,7 +362,7 @@ class ChessGameService {
       final matDelta = _materialBalance(nextBoard, movingPlayer) -
           _materialBalance(state.board, movingPlayer);
 
-      nextMoveRecords.add(MoveRecord(
+      latestRecord = MoveRecord(
         move: move,
         bestMove: bestMove,
         player: movingPlayer,
@@ -400,7 +375,71 @@ class ChessGameService {
         evalAfter: evalAfter,
         materialDelta: matDelta,
         isSacrifice: isSacrifice,
-      ));
+        boardBefore: state.board,
+        fenBeforeMove: boardToFen(
+          state.board,
+          turn: movingPlayer,
+          wks: state.canCastleWhiteKingSide,
+          wqs: state.canCastleWhiteQueenSide,
+          bks: state.canCastleBlackKingSide,
+          bqs: state.canCastleBlackQueenSide,
+          enPassant: state.enPassantTarget,
+        ),
+      );
+      nextMoveRecords.add(latestRecord);
+    }
+
+    // --- AI CHAT LOGIC (CONTEXT-AWARE: BOT TRASH TALK & EXCUSES) ---
+    String? aiMessage;
+    if (state.gameMode == GameMode.pva) {
+      final didCapture =
+          (newWhiteCaptured.length + newBlackCaptured.length) >
+          (state.whiteCaptured.length + state.blackCaptured.length);
+
+      if (movingPlayer == state.playerColor) {
+        if (latestRecord != null) {
+          final wpBefore = AccuracyCalculator.winPercent(latestRecord.evalBefore);
+          final wpAfter = AccuracyCalculator.winPercent(latestRecord.evalAfter);
+          final winLoss = math.max(0.0, wpBefore - wpAfter);
+
+          if (winLoss > 12.0 ||
+              latestRecord.evalAfter <= -950 ||
+              latestRecord.quality == MoveQuality.blunder) {
+            aiMessage = '__roast__:trash';
+          } else if (status == GameStatus.check || didCapture) {
+            if (_roastChanceRandom.nextDouble() < 0.70) {
+              aiMessage = '__roast__:excuse';
+            }
+          } else if (winLoss <= 2.0 &&
+              wpBefore >= 25.0 &&
+              wpBefore <= 85.0 &&
+              nextMoveRecords.length > 2) {
+            if (_roastChanceRandom.nextDouble() < 0.65) {
+              aiMessage = '__roast__:excuse';
+            }
+          }
+        }
+      } else if (nextTurn == state.playerColor) {
+        final aiColor = state.playerColor == PieceColor.white
+            ? PieceColor.black
+            : PieceColor.white;
+        final prevEval = _aiService.evaluateBoardState(state.board, aiColor);
+        final currEval = _aiService.evaluateBoardState(nextBoard, aiColor);
+        final diff = currEval - prevEval;
+
+        if (status == GameStatus.check ||
+            status == GameStatus.checkmate ||
+            didCapture ||
+            diff > 250) {
+          aiMessage = '__roast__:trash';
+        } else if (diff < -200) {
+          aiMessage = '__roast__:excuse';
+        } else if (currEval > 700 && state.moveRecords.length > 20) {
+          aiMessage = '__roast__:trash';
+        } else if (currEval < -700 && state.moveRecords.length > 20) {
+          aiMessage = '__roast__:excuse';
+        }
+      }
     }
 
     return nextState.copyWith(

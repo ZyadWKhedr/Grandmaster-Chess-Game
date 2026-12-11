@@ -1,3 +1,5 @@
+import 'dart:ui' as ui;
+
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -19,7 +21,7 @@ class HomeExploreStrip extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Explore',
+            'explore'.tr(),
             style: TextStyle(
               fontSize: 12.sp,
               fontWeight: FontWeight.w700,
@@ -28,39 +30,36 @@ class HomeExploreStrip extends StatelessWidget {
             ),
           ),
           SizedBox(height: 8.h),
-          Row(
-            children: [
-              // Expanded(
-              //   child: _ExploreCard(
-              //     icon: Icons.analytics_outlined,
-              //     iconColor: colors.primaryCta,
-              //     title: 'explore_analysis'.tr(),
-              //     subtitle: 'explore_openings'.tr(),
-              //     onTap: () => _open(context, const AnalysisBoardScreen()),
-              //   ),
-              // ),
-              // SizedBox(width: 10.w),
-              Expanded(
-                child: _ExploreCard(
-                  icon: Icons.school_outlined,
-                  iconColor: colors.accentGold,
-                  title: 'explore_learn'.tr(),
-                  subtitle: 'explore_drills'.tr(),
-                  onTap: () => _open(context, const LearnHubScreen()),
-                ),
-              ),
-              // SizedBox(width: 10.w),
-              // Expanded(
-              //   child: _ExploreCard(
-              //     icon: Icons.live_tv_rounded,
-              //     iconColor: colors.danger,
-              //     title: 'explore_watch'.tr(),
-              //     subtitle: 'explore_live_tv'.tr(),
-              //     onTap: () => _open(context, const WatchScreen()),
-              //   ),
-              // ),
-            ],
+          _LearnRowCard(
+            icon: Icons.school_rounded,
+            iconColor: colors.accentGold,
+            title: 'learn'.tr(),
+            subtitle: 'learn_subtitle'.tr(),
+            onTap: () => _open(context, const LearnHubScreen()),
           ),
+          // Row(
+          //   children: [
+          //     Expanded(
+          //       child: _ExploreCard(
+          //         icon: Icons.analytics_outlined,
+          //         iconColor: colors.primaryCta,
+          //         title: 'explore_analysis'.tr(),
+          //         subtitle: 'explore_openings'.tr(),
+          //         onTap: () => _open(context, const AnalysisBoardScreen()),
+          //       ),
+          //     ),
+          //     SizedBox(width: 10.w),
+          //     Expanded(
+          //       child: _ExploreCard(
+          //         icon: Icons.live_tv_rounded,
+          //         iconColor: colors.danger,
+          //         title: 'explore_watch'.tr(),
+          //         subtitle: 'explore_live_tv'.tr(),
+          //         onTap: () => _open(context, const WatchScreen()),
+          //       ),
+          //     ),
+          //   ],
+          // ),
         ],
       ),
     );
@@ -71,14 +70,14 @@ class HomeExploreStrip extends StatelessWidget {
   }
 }
 
-class _ExploreCard extends StatelessWidget {
+class _LearnRowCard extends StatelessWidget {
   final IconData icon;
   final Color iconColor;
   final String title;
   final String subtitle;
   final VoidCallback onTap;
 
-  const _ExploreCard({
+  const _LearnRowCard({
     required this.icon,
     required this.iconColor,
     required this.title,
@@ -89,50 +88,62 @@ class _ExploreCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
+    final isRtl = Directionality.of(context) == ui.TextDirection.rtl;
 
     return Material(
       color: colors.surfaceElevated,
-      borderRadius: BorderRadius.circular(14.r),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12.r),
+        side: BorderSide(color: colors.borderHairline, width: 1),
+      ),
+      clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(14.r),
-        child: Container(
-          padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 12.h),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(14.r),
-            border: Border.all(color: colors.borderHairline, width: 1),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          child: Row(
             children: [
               Container(
-                width: 32.w,
-                height: 32.w,
+                width: 36.w,
+                height: 36.w,
                 decoration: BoxDecoration(
                   color: iconColor.withValues(alpha: 0.14),
-                  borderRadius: BorderRadius.circular(9.r),
+                  borderRadius: BorderRadius.circular(10.r),
                 ),
-                child: Icon(icon, color: iconColor, size: 18.sp),
+                child: Icon(icon, color: iconColor, size: 20.sp),
               ),
-              SizedBox(height: 8.h),
-              Text(
-                title,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: 13.sp,
-                  fontWeight: FontWeight.w700,
-                  color: colors.textPrimary,
+              SizedBox(width: 12.w),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 15.sp,
+                        fontWeight: FontWeight.w700,
+                        color: colors.textPrimary,
+                      ),
+                    ),
+                    SizedBox(height: 2.h),
+                    Text(
+                      subtitle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 12.sp,
+                        color: colors.textSecondary,
+                      ),
+                    ),
+                  ],
                 ),
               ),
-              Text(
-                subtitle,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: 10.sp,
-                  color: colors.textSecondary,
-                ),
+              Icon(
+                isRtl ? Icons.chevron_left : Icons.chevron_right,
+                color: colors.textSecondary,
+                size: 20.sp,
               ),
             ],
           ),

@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:grandmaster_chess/features/ai/data/repositories/localized_roast_repository.dart';
+import 'package:grandmaster_chess/features/ai/domain/services/roast_selector_service.dart';
 import 'package:grandmaster_chess/features/settings/presentation/providers/locale_provider.dart';
 import 'package:grandmaster_chess/features/settings/presentation/providers/theme_provider.dart';
 
@@ -65,13 +66,19 @@ class BotRoastState {
 class BotRoastNotifier extends Notifier<BotRoastState> {
   static const _enabledKey = 'bot_roast_enabled';
   static const _customJsonKey = 'bot_custom_roasts_v2';
+  final RoastSelectorService _selector = RoastSelectorService();
+  String? _activeLang;
 
   @override
   BotRoastState build() {
     final prefs = ref.watch(sharedPreferencesProvider);
     final locale = ref.watch(localeProvider);
     final repo = ref.read(localizedRoastRepositoryProvider);
-    repo.invalidateDecks();
+    if (_activeLang != locale.languageCode) {
+      _activeLang = locale.languageCode;
+      _selector.invalidate();
+      repo.invalidateDecks();
+    }
     repo.preload(locale.languageCode);
 
     final raw = prefs.getString(_customJsonKey);
@@ -116,11 +123,25 @@ class BotRoastNotifier extends Notifier<BotRoastState> {
     _saveList(updated);
   }
 
+  Future<String?> nextRoast({required RoastMood mood}) async {
+    if (!state.isEnabled) return null;
+    final repo = ref.read(localizedRoastRepositoryProvider);
+    final pool = await repo.getPool(
+      languageCode: state.languageCode,
+      mood: mood,
+      customRoasts: mood == RoastMood.botTrashTalk
+          ? state.activeCustomRoasts
+          : const [],
+    );
+    return _selector.pickNext(mood, pool);
+  }
+
   void _saveList(List<CustomRoast> updated) {
     ref.read(sharedPreferencesProvider).setString(
           _customJsonKey,
           jsonEncode(updated.map((e) => e.toJson()).toList()),
         );
+    _selector.invalidateMood(RoastMood.botTrashTalk);
     ref.read(localizedRoastRepositoryProvider).invalidateDecks();
     state = state.copyWith(customRoasts: updated);
   }

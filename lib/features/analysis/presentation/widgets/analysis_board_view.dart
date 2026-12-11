@@ -34,8 +34,10 @@ class AnalysisBoardView extends ConsumerWidget {
     final boardTheme = appearance.boardTheme;
     final game = ch.Chess.fromFEN(state.currentFen);
 
-    return AspectRatio(
-      aspectRatio: 1,
+    return Directionality(
+      textDirection: TextDirection.ltr,
+      child: AspectRatio(
+        aspectRatio: 1,
       child: Container(
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(8.r),
@@ -126,6 +128,7 @@ class AnalysisBoardView extends ConsumerWidget {
             },
           ),
         ),
+      ),
       ),
     );
   }

@@ -1,3 +1,5 @@
+import 'dart:ui' as ui;
+
 import 'package:chess/chess.dart' as ch;
 import 'package:flutter/material.dart';
 
@@ -44,8 +46,10 @@ class StaticChessBoardGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.appColors;
-    return AspectRatio(
-      aspectRatio: 1,
+    return Directionality(
+      textDirection: ui.TextDirection.ltr,
+      child: AspectRatio(
+        aspectRatio: 1,
       child: Stack(
         children: [
           Container(
@@ -94,6 +98,7 @@ class StaticChessBoardGrid extends StatelessWidget {
           ),
           if (overlay != null) IgnorePointer(child: SizedBox.expand(child: overlay)),
         ],
+      ),
       ),
     );
   }

@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:grandmaster_chess/features/ai/data/repositories/localized_roast_repository.dart';
+import 'package:grandmaster_chess/features/ai/domain/services/roast_selector_service.dart';
 
 void main() {
   test('Unified shuffle deck gives equal weight and avoids back-to-back repeats', () {
@@ -29,5 +30,27 @@ void main() {
     repo.invalidateDecks();
     final afterInvalidate = repo.selectFromPool('en_botCheck', ['x', 'y']);
     expect(['x', 'y'], contains(afterInvalidate));
+  });
+
+  test('RoastSelectorService never repeats consecutively across reshuffles', () {
+    final selector = RoastSelectorService();
+    final trashPool = ['t1', 't2', 't3', 't4'];
+    final excusePool = ['e1', 'e2', 'e3'];
+
+    String? prevTrash;
+    for (int i = 0; i < 20; i++) {
+      final next = selector.pickNext(RoastMood.botTrashTalk, trashPool);
+      expect(next, isNotNull);
+      expect(next, isNot(equals(prevTrash)));
+      prevTrash = next;
+    }
+
+    String? prevExcuse;
+    for (int i = 0; i < 15; i++) {
+      final next = selector.pickNext(RoastMood.botDefeatedExcuse, excusePool);
+      expect(next, isNotNull);
+      expect(next, isNot(equals(prevExcuse)));
+      prevExcuse = next;
+    }
   });
 }

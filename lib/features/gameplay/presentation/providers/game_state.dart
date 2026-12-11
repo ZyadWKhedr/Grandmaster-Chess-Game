@@ -12,7 +12,20 @@ enum GameMode {
 
 enum GameStatus { ongoing, check, checkmate, draw, timeout }
 
-enum Difficulty { beginner, intermediate, master, grandmaster }
+enum Difficulty {
+  rookie,
+  starter,
+  novice,
+  beginner,
+  casual,
+  club,
+  intermediate,
+  advanced,
+  expert,
+  grandmaster,
+  superGm,
+  engineMax,
+}
 
 class GameState {
   final Board board;

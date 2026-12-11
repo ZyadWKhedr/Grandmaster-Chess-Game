@@ -1,9 +1,9 @@
-import 'dart:convert';
-
 import 'package:chess/chess.dart' as ch;
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:grandmaster_chess/features/learn/domain/entities/opening_study.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../settings/presentation/providers/board_appearance_provider.dart';
@@ -11,59 +11,45 @@ import '../widgets/static_chess_board_grid.dart';
 import '../widgets/study_arrow_painter.dart';
 
 class StudyViewerScreen extends ConsumerStatefulWidget {
-  const StudyViewerScreen({super.key});
+  final OpeningStudy study;
+
+  const StudyViewerScreen({super.key, required this.study});
 
   @override
   ConsumerState<StudyViewerScreen> createState() => _StudyViewerScreenState();
 }
 
 class _StudyViewerScreenState extends ConsumerState<StudyViewerScreen> {
-  List<dynamic> _studies = const [];
-  int _studyIdx = 0;
   int _chapterIdx = 0;
   int _stepIdx = 0;
-
-  @override
-  void initState() {
-    super.initState();
-    _loadStudies();
-  }
-
-  Future<void> _loadStudies() async {
-    final raw = await rootBundle.loadString(
-      'assets/studies/curated_studies.json',
-    );
-    if (!mounted) return;
-    setState(() => _studies = jsonDecode(raw) as List<dynamic>);
-  }
 
   @override
   Widget build(BuildContext context) {
     final c = context.appColors;
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    if (_studies.isEmpty) {
-      return Scaffold(
-        backgroundColor: c.backgroundPrimary,
-        body: const Center(child: CircularProgressIndicator()),
-      );
-    }
-
-    final study = _studies[_studyIdx] as Map<String, dynamic>;
-    final chapters = study['chapters'] as List<dynamic>;
-    final chapter = chapters[_chapterIdx] as Map<String, dynamic>;
-    final steps = chapter['steps'] as List<dynamic>;
-    final game = ch.Chess();
+    final study = widget.study;
+    final chapter = study.chapters[_chapterIdx];
+    final steps = chapter.steps;
+    final game = chapter.fen != null
+        ? ch.Chess.fromFEN(chapter.fen!)
+        : ch.Chess();
     for (int i = 0; i < _stepIdx && i < steps.length; i++) {
-      final uci = (steps[i] as Map<String, dynamic>)['uci'] as String;
+      final uci = steps[i].uci;
       game.move({'from': uci.substring(0, 2), 'to': uci.substring(2, 4)});
     }
-    final currentStep = _stepIdx > 0
-        ? steps[_stepIdx - 1] as Map<String, dynamic>
-        : null;
-    final nextUci = _stepIdx < steps.length
-        ? (steps[_stepIdx] as Map<String, dynamic>)['uci'] as String
-        : null;
+    final currentStep = _stepIdx > 0 ? steps[_stepIdx - 1] : null;
+    final nextUci = _stepIdx < steps.length ? steps[_stepIdx].uci : null;
     final appearance = ref.watch(boardAppearanceProvider);
+
+    final studyTitle = study.titleKey.isNotEmpty
+        ? study.titleKey.tr()
+        : study.title;
+    final chapterTitle = chapter.titleKey.isNotEmpty
+        ? chapter.titleKey.tr()
+        : chapter.title;
+    final commentText = currentStep != null
+        ? '${currentStep.san}: ${(currentStep.commentKey.isNotEmpty ? currentStep.commentKey.tr() : currentStep.comment)}'
+        : 'study_tap_next_hint'.tr(args: [chapterTitle]);
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: isDark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
@@ -74,7 +60,7 @@ class _StudyViewerScreenState extends ConsumerState<StudyViewerScreen> {
           elevation: 0,
           foregroundColor: c.textPrimary,
           title: Text(
-            study['title'] as String,
+            '$studyTitle (${study.eco})',
             style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 17),
           ),
         ),
@@ -83,56 +69,36 @@ class _StudyViewerScreenState extends ConsumerState<StudyViewerScreen> {
             padding: const EdgeInsets.all(14),
             child: Column(
               children: [
-                SizedBox(
-                  height: 36,
-                  child: ListView.separated(
-                    scrollDirection: Axis.horizontal,
-                    itemCount: _studies.length,
-                    separatorBuilder: (_, __) => const SizedBox(width: 8),
-                    itemBuilder: (_, i) => ChoiceChip(
-                      label: Text((_studies[i] as Map)['title'] as String),
-                      selected: i == _studyIdx,
-                      selectedColor: c.primaryCta,
-                      labelStyle: TextStyle(
-                        fontSize: 12,
-                        color: i == _studyIdx ? c.textOnPrimary : c.textPrimary,
-                      ),
-                      onSelected: (_) => setState(() {
-                        _studyIdx = i;
-                        _chapterIdx = 0;
-                        _stepIdx = 0;
-                      }),
-                    ),
-                  ),
-                ),
-                if (chapters.length > 1) ...[
-                  const SizedBox(height: 8),
+                if (study.chapters.length > 1)
                   SizedBox(
                     height: 32,
                     child: ListView.separated(
                       scrollDirection: Axis.horizontal,
-                      itemCount: chapters.length,
+                      itemCount: study.chapters.length,
                       separatorBuilder: (_, __) => const SizedBox(width: 6),
-                      itemBuilder: (_, i) => ActionChip(
-                        label: Text(
-                          (chapters[i] as Map<String, dynamic>)['title']
-                              as String,
-                          style: TextStyle(
-                            fontSize: 11,
-                            color: i == _chapterIdx
-                                ? c.primaryCta
-                                : c.textSecondary,
+                      itemBuilder: (_, i) {
+                        final chItem = study.chapters[i];
+                        final chLabel = chItem.titleKey.isNotEmpty
+                            ? chItem.titleKey.tr()
+                            : chItem.title;
+                        return ActionChip(
+                          label: Text(
+                            chLabel,
+                            style: TextStyle(
+                              fontSize: 11,
+                              color: i == _chapterIdx
+                                  ? c.primaryCta
+                                  : c.textSecondary,
+                            ),
                           ),
-                        ),
-                        onPressed: () => setState(() {
-                          _chapterIdx = i;
-                          _stepIdx = 0;
-                        }),
-                      ),
+                          onPressed: () => setState(() {
+                            _chapterIdx = i;
+                            _stepIdx = 0;
+                          }),
+                        );
+                      },
                     ),
                   ),
-                ],
-                const SizedBox(height: 10),
                 Expanded(
                   child: Center(
                     child: StaticChessBoardGrid(
@@ -157,9 +123,7 @@ class _StudyViewerScreenState extends ConsumerState<StudyViewerScreen> {
                     border: Border.all(color: c.borderHairline),
                   ),
                   child: Text(
-                    currentStep != null
-                        ? '${currentStep['san']}: ${currentStep['comment']}'
-                        : 'Tap Next to walk through ${chapter['title']} with coach commentary.',
+                    commentText,
                     style: TextStyle(fontSize: 13, color: c.textPrimary),
                   ),
                 ),
@@ -168,9 +132,11 @@ class _StudyViewerScreenState extends ConsumerState<StudyViewerScreen> {
                   children: [
                     Expanded(
                       child: OutlinedButton.icon(
-                        onPressed: _stepIdx > 0 ? () => setState(() => _stepIdx--) : null,
+                        onPressed: _stepIdx > 0
+                            ? () => setState(() => _stepIdx--)
+                            : null,
                         icon: const Icon(Icons.chevron_left),
-                        label: const Text('Back'),
+                        label: Text('back'.tr()),
                       ),
                     ),
                     const SizedBox(width: 12),
@@ -180,9 +146,11 @@ class _StudyViewerScreenState extends ConsumerState<StudyViewerScreen> {
                           backgroundColor: c.primaryCta,
                           foregroundColor: c.textOnPrimary,
                         ),
-                        onPressed: _stepIdx < steps.length ? () => setState(() => _stepIdx++) : null,
+                        onPressed: _stepIdx < steps.length
+                            ? () => setState(() => _stepIdx++)
+                            : null,
                         icon: const Icon(Icons.chevron_right),
-                        label: const Text('Next'),
+                        label: Text('next'.tr()),
                       ),
                     ),
                   ],

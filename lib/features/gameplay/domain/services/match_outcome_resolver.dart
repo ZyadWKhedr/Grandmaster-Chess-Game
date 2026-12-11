@@ -1,3 +1,4 @@
+import 'package:chess/chess.dart' as chess_lib;
 import 'package:grandmaster_chess/features/gameplay/domain/entities/piece.dart';
 import 'package:grandmaster_chess/features/gameplay/domain/services/move_validator.dart';
 import 'package:grandmaster_chess/features/gameplay/presentation/providers/game_state.dart';
@@ -22,6 +23,55 @@ class ResolvedMatchOutcome {
 
 class MatchOutcomeResolver {
   const MatchOutcomeResolver._();
+
+  static PieceColor winnerColorFromChess(chess_lib.Chess board) {
+    return (board.turn == chess_lib.Color.WHITE)
+        ? PieceColor.black
+        : PieceColor.white;
+  }
+
+  static ResolvedMatchOutcome resolveFromChessBoard(
+    chess_lib.Chess board, {
+    required PieceColor playerColor,
+    Difficulty aiDifficulty = Difficulty.intermediate,
+    bool isVsAi = true,
+  }) {
+    if (!board.in_checkmate) {
+      return const ResolvedMatchOutcome(
+        outcome: MatchOutcome.draw,
+        title: 'Draw',
+        subtitle: 'Draw',
+      );
+    }
+    final winner = winnerColorFromChess(board);
+    final meta = BotSelectionState(difficulty: aiDifficulty);
+    if (isVsAi) {
+      final isPlayerVictory = (winner == playerColor);
+      if (isPlayerVictory) {
+        return ResolvedMatchOutcome(
+          outcome: MatchOutcome.win,
+          title: 'Victory!',
+          subtitle: 'Checkmate • You defeated Stockfish Lv.${meta.levelNumber}',
+          isPlayerVictory: true,
+          winnerColor: winner,
+        );
+      }
+      return ResolvedMatchOutcome(
+        outcome: MatchOutcome.loss,
+        title: 'Defeat',
+        subtitle: 'Checkmate • Stockfish Lv.${meta.levelNumber} Wins',
+        isPlayerVictory: false,
+        winnerColor: winner,
+      );
+    }
+    final winnerName = winner == PieceColor.white ? 'White' : 'Black';
+    return ResolvedMatchOutcome(
+      outcome: MatchOutcome.win,
+      title: '$winnerName Wins!',
+      subtitle: 'Checkmate',
+      winnerColor: winner,
+    );
+  }
 
   static ResolvedMatchOutcome resolve(GameState state) {
     final isVsAi = state.gameMode == GameMode.pva;
