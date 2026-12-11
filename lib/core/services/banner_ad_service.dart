@@ -2,6 +2,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
+import 'package:grandmaster_chess/core/constants/app_ads_config.dart';
 
 /// State class for banner ad
 class BannerAdState {
@@ -42,6 +43,7 @@ class BannerAdNotifier extends StateNotifier<BannerAdState> {
   }
 
   Future<void> loadAd() async {
+    if (!AppAdsConfig.adsEnabled) return;
     debugPrint('BannerAd: Starting to load ad with ID: $_adUnitId');
 
     final bannerAd = BannerAd(

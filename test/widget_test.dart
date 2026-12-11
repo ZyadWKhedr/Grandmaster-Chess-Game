@@ -122,7 +122,7 @@ void main() async {
 
     expect(find.byType(MatchBottomToolbar), findsOneWidget);
     expect(find.text('Menu'), findsOneWidget);
-    expect(find.text('Hint'), findsOneWidget);
+    expect(find.text('Hint'), findsNothing);
     expect(find.text('Undo'), findsOneWidget);
     expect(find.text('Flip'), findsOneWidget);
 

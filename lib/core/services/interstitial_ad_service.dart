@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
+import 'package:grandmaster_chess/core/constants/app_ads_config.dart';
 
 class InterstitialAdService {
   InterstitialAd? _interstitialAd;
@@ -25,6 +26,7 @@ class InterstitialAdService {
   }
 
   void loadAd() {
+    if (!AppAdsConfig.adsEnabled) return;
     InterstitialAd.load(
       adUnitId: _adUnitId,
       request: const AdRequest(),
@@ -48,6 +50,10 @@ class InterstitialAdService {
   }
 
   void showAd({VoidCallback? onAdDismissed}) {
+    if (!AppAdsConfig.adsEnabled) {
+      onAdDismissed?.call();
+      return;
+    }
     if (_interstitialAd == null) {
       print('Warning: attempt to show interstitial before loaded.');
       onAdDismissed?.call();

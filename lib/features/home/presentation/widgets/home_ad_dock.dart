@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:grandmaster_chess/core/constants/app_ads_config.dart';
 import 'package:grandmaster_chess/core/theme/app_colors.dart';
 import 'package:grandmaster_chess/features/home/presentation/widgets/banner_ad_widget.dart';
 
@@ -7,6 +8,7 @@ class HomeAdDock extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (!AppAdsConfig.adsEnabled) return const SizedBox.shrink();
     final colors = context.appColors;
 
     return Container(

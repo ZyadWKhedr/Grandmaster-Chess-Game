@@ -189,6 +189,7 @@ class ChessGameNotifier extends StateNotifier<GameState> {
   }
 
   void requestHint() {
+    if (state.gameMode != GameMode.pva) return;
     if (state.isThinking ||
         state.status == GameStatus.checkmate ||
         state.status == GameStatus.draw ||

@@ -47,11 +47,12 @@ class MatchBottomToolbar extends ConsumerWidget {
                   onTap: () => PostGameSummarySheet.show(context, state),
                 )
               else ...[
-                _ToolbarAction(
-                  icon: Icons.lightbulb_outline_rounded,
-                  label: 'hint'.tr(),
-                  onTap: notifier.requestHint,
-                ),
+                if (state.gameMode == GameMode.pva)
+                  _ToolbarAction(
+                    icon: Icons.lightbulb_outline_rounded,
+                    label: 'hint'.tr(),
+                    onTap: notifier.requestHint,
+                  ),
                 _ToolbarAction(
                   icon: Icons.undo_rounded,
                   label: 'undo'.tr(),
