@@ -19,8 +19,8 @@ class TTEntry {
 }
 
 class TranspositionTable {
-  // Using a fixed size table (e.g., 2^20 entries)
-  static const int _tableSize = 1048576; // 1048576 = 0x100000
+  // Fixed-size table (32,768 entries) to keep memory strictly under ~5 MB.
+  static const int _tableSize = 32768;
   static const int _tableMask = _tableSize - 1;
 
   final List<TTEntry?> _table = List.filled(_tableSize, null);

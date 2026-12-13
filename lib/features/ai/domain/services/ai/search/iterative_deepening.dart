@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:grandmaster_chess/features/ai/domain/entities/bot_difficulty.dart';
+import 'package:grandmaster_chess/features/ai/domain/services/ai/core/search_budget.dart';
 import 'package:grandmaster_chess/features/ai/domain/services/ai/core/search_result.dart';
 import 'package:grandmaster_chess/features/ai/domain/services/ai/core/search_state.dart';
 import 'package:grandmaster_chess/features/ai/domain/services/ai/move_generation/move_generator.dart';
@@ -29,16 +30,40 @@ class IterativeDeepening {
 
     SearchResult best = const SearchResult(bestMove: null, evaluation: 0);
     final stopwatch = Stopwatch()..start();
-    final budgetMs = config.maxThinkMs;
+    final budgetMs = config.maxThinkMs ?? 1200;
+    final budget = SearchBudget(
+      stopwatch: stopwatch,
+      maxThinkMs: budgetMs,
+      maxNodes: SearchBudget.defaultMaxNodes,
+    );
+
+    _negamax.clearTT();
 
     for (int depth = 1; depth <= config.searchDepth; depth++) {
       if (depth > 1 &&
-          budgetMs != null &&
-          stopwatch.elapsedMilliseconds >= (budgetMs * 0.65).round()) {
+          stopwatch.elapsedMilliseconds >= (budgetMs * 0.70).round()) {
         break;
       }
-      best = _negamax.search(state: state, depth: depth);
-      if (budgetMs != null && stopwatch.elapsedMilliseconds >= budgetMs) {
+
+      final candidate = _negamax.search(
+        state: state,
+        depth: depth,
+        budget: budget,
+      );
+
+      if (budget.aborted) {
+        if (depth == 1 && candidate.bestMove != null) {
+          best = candidate;
+        }
+        break;
+      }
+
+      if (candidate.bestMove != null) {
+        best = candidate;
+      }
+
+      if (stopwatch.elapsedMilliseconds >= budgetMs ||
+          budget.nodesVisited >= budget.maxNodes) {
         break;
       }
     }

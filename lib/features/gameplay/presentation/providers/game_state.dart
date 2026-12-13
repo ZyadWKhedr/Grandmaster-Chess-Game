@@ -8,6 +8,7 @@ enum GameMode {
   pvp, // Player vs Player (Same Device)
   pva, // Player vs AI
   lan, // Hotspot / Local Wi-Fi (2 Devices)
+  online, // Online Multiplayer (Firebase RTDB)
 }
 
 enum GameStatus { ongoing, check, checkmate, draw, timeout }

@@ -3,8 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:grandmaster_chess/core/theme/app_colors.dart';
+import 'package:grandmaster_chess/core/widgets/hint_reward_dialog.dart';
 import 'package:grandmaster_chess/features/gameplay/presentation/providers/chess_game_notifier.dart';
 import 'package:grandmaster_chess/features/gameplay/presentation/providers/game_state.dart';
+import 'package:grandmaster_chess/features/gameplay/presentation/providers/hint_quota_provider.dart';
 import 'package:grandmaster_chess/features/gameplay/presentation/widgets/match_menu_sheet.dart';
 import 'package:grandmaster_chess/features/gameplay/presentation/widgets/post_game_summary_sheet.dart';
 
@@ -50,8 +52,13 @@ class MatchBottomToolbar extends ConsumerWidget {
                 if (state.gameMode == GameMode.pva)
                   _ToolbarAction(
                     icon: Icons.lightbulb_outline_rounded,
-                    label: 'hint'.tr(),
-                    onTap: notifier.requestHint,
+                    label: '${'hint'.tr()} (${ref.watch(hintQuotaProvider)})',
+                    onTap: () async {
+                      if (await HintRewardDialog.consumeOrPromptReward(
+                          context, ref)) {
+                        notifier.requestHint();
+                      }
+                    },
                   ),
                 _ToolbarAction(
                   icon: Icons.undo_rounded,

@@ -1,0 +1,22 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "matches": {
+      ".indexOn": ["status", "queueKey", "roomCode"],
+      ".read": "auth != null && (query.orderByChild == 'queueKey' || query.orderByChild == 'roomCode')",
+      "$matchId": {
+        ".read": "auth != null && (!data.exists() || data.child('status').val() == 'waiting' || data.child('whiteUid').val() == auth.uid || data.child('blackUid').val() == auth.uid)",
+        ".write": "auth != null && ((!data.exists() && newData.child('whiteUid').val() == auth.uid && newData.child('status').val() == 'waiting') || (data.exists() && data.child('status').val() == 'waiting' && (!data.child('blackUid').exists() || data.child('blackUid').val() == null) && newData.child('blackUid').val() == auth.uid && newData.child('whiteUid').val() == data.child('whiteUid').val() && newData.child('status').val() == 'playing') || (data.exists() && (data.child('whiteUid').val() == auth.uid || data.child('blackUid').val() == auth.uid) && ((newData.child('whiteUid').val() == data.child('whiteUid').val() && newData.child('blackUid').val() == data.child('blackUid').val()) || (data.child('status').val() == 'finished' && newData.child('status').val() == 'playing' && newData.child('whiteUid').val() == data.child('blackUid').val() && newData.child('blackUid').val() == data.child('whiteUid').val()))) || (data.exists() && data.child('whiteUid').val() == auth.uid && data.child('status').val() == 'waiting' && !newData.exists()))"
+      }
+    },
+    "presence": {
+      "$matchId": {
+        ".read": "auth != null",
+        "$uid": {
+          ".write": "auth != null && auth.uid == $uid"
+        }
+      }
+    }
+  }
+}

@@ -7,6 +7,7 @@ import 'package:grandmaster_chess/features/home/presentation/providers/bot_selec
 import 'package:grandmaster_chess/features/home/presentation/providers/home_actions_provider.dart';
 import 'package:grandmaster_chess/features/home/presentation/widgets/bot_config_sheet.dart';
 import 'package:grandmaster_chess/features/lan/presentation/pages/hotspot_lobby_screen.dart';
+import 'package:grandmaster_chess/features/online/presentation/pages/online_lobby_screen.dart';
 
 class HomeActionsSection extends ConsumerWidget {
   const HomeActionsSection({super.key});
@@ -27,6 +28,14 @@ class HomeActionsSection extends ConsumerWidget {
             onConfigTap: () => BotConfigSheet.show(context),
           ),
           SizedBox(height: 12.h),
+          _SecondaryActionButton(
+            icon: Icons.public_rounded,
+            label: 'play_online'.tr(),
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const OnlineLobbyScreen()),
+            ),
+          ),
+          SizedBox(height: 10.h),
           _SecondaryActionButton(
             icon: Icons.people_alt_rounded,
             label: 'pass_and_play_two'.tr(),

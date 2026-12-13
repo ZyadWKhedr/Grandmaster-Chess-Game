@@ -32,14 +32,11 @@ class BannerAdNotifier extends StateNotifier<BannerAdState> {
   final String _testAdUnitIdAndroid = 'ca-app-pub-3940256099942544/6300978111';
   final String _testAdUnitIdiOS = 'ca-app-pub-3940256099942544/2934735716';
 
-  // Production Ad Unit ID
-  final String _productionAdUnitId = 'ca-app-pub-2227439392595568/4022423258';
-
   String get _adUnitId {
     if (_isTestMode) {
       return Platform.isAndroid ? _testAdUnitIdAndroid : _testAdUnitIdiOS;
     }
-    return _productionAdUnitId;
+    return AppAdsConfig.bannerAdUnitId;
   }
 
   Future<void> loadAd() async {

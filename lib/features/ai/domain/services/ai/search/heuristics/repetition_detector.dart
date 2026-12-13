@@ -5,6 +5,17 @@ class RepetitionDetector {
     positions[key] = (positions[key] ?? 0) + 1;
   }
 
+  void remove(String key) {
+    final count = positions[key] ?? 0;
+    if (count <= 1) {
+      positions.remove(key);
+    } else {
+      positions[key] = count - 1;
+    }
+  }
+
+  void clear() => positions.clear();
+
   bool isRepetition(String key) {
     return (positions[key] ?? 0) >= 2;
   }

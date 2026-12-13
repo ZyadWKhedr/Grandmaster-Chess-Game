@@ -111,6 +111,17 @@ class MatchOutcomeResolver {
       );
     }
 
+    if (state.gameMode == GameMode.online) {
+      final isPlayerVictory = winnerColor == state.playerColor;
+      return ResolvedMatchOutcome(
+        outcome: isPlayerVictory ? MatchOutcome.win : MatchOutcome.loss,
+        title: isPlayerVictory ? 'Victory!' : 'Defeat',
+        subtitle: '$reason • $winnerName Wins',
+        isPlayerVictory: isPlayerVictory,
+        winnerColor: winnerColor,
+      );
+    }
+
     return ResolvedMatchOutcome(
       outcome: MatchOutcome.win,
       title: '$winnerName Wins!',

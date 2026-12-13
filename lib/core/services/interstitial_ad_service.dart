@@ -15,14 +15,11 @@ class InterstitialAdService {
   final String _testAdUnitIdAndroid = 'ca-app-pub-3940256099942544/1033173712';
   final String _testAdUnitIdiOS = 'ca-app-pub-3940256099942544/4411468910';
 
-  // Real Ad Unit ID provided by user
-  final String _productionAdUnitId = 'ca-app-pub-2227439392595568/2448954300';
-
   String get _adUnitId {
     if (_isTestMode) {
       return Platform.isAndroid ? _testAdUnitIdAndroid : _testAdUnitIdiOS;
     }
-    return _productionAdUnitId;
+    return AppAdsConfig.interstitialAdUnitId;
   }
 
   void loadAd() {

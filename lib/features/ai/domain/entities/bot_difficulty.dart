@@ -117,6 +117,7 @@ class BotDifficulty {
       descKey: 'bot_lv9_desc',
       group: BotTierGroup.master,
       searchDepth: 4,
+      maxThinkMs: 350,
     ),
     BotDifficulty(
       difficulty: Difficulty.grandmaster,
@@ -136,7 +137,7 @@ class BotDifficulty {
       descKey: 'bot_lv11_desc',
       group: BotTierGroup.apex,
       searchDepth: 6,
-      maxThinkMs: 600,
+      maxThinkMs: 650,
     ),
     BotDifficulty(
       difficulty: Difficulty.engineMax,
@@ -146,7 +147,7 @@ class BotDifficulty {
       descKey: 'bot_lv12_desc',
       group: BotTierGroup.apex,
       searchDepth: 8,
-      maxThinkMs: 1000,
+      maxThinkMs: 900,
     ),
   ];
 

@@ -6,6 +6,8 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:grandmaster_chess/app/localization/supported_locales.dart';
 import 'package:grandmaster_chess/core/theme/app_colors.dart';
 import 'package:grandmaster_chess/features/ai/presentation/providers/bot_roast_provider.dart';
+import 'package:grandmaster_chess/features/online/presentation/providers/online_profile_provider.dart';
+import 'package:grandmaster_chess/features/online/presentation/widgets/online_nickname_dialog.dart';
 import 'package:grandmaster_chess/features/settings/presentation/pages/board_theme_page.dart';
 import 'package:grandmaster_chess/features/settings/presentation/pages/custom_roasts_screen.dart';
 import 'package:grandmaster_chess/features/settings/presentation/pages/language_page.dart';
@@ -155,6 +157,18 @@ class SettingsPage extends ConsumerWidget {
                   SettingsGroupCard(
                     title: 'general'.tr(),
                     children: [
+                      SettingsRowTile(
+                        icon: Icons.badge_outlined,
+                        badgeColor: colors.primaryCta,
+                        title: 'online_nickname'.tr(),
+                        trailingText: ref
+                                .watch(onlineProfileProvider)
+                                .asData
+                                ?.value
+                                .nickname ??
+                            'Player',
+                        onTap: () => OnlineNicknameDialog.show(context, ref),
+                      ),
                       SettingsRowTile(
                         icon: Icons.language_rounded,
                         badgeColor: const Color(0xFF007AFF),

@@ -56,6 +56,7 @@ class ChessGameAppBar extends StatelessWidget implements PreferredSizeWidget {
               GameMode.pvp => 'local_multiplayer'.tr(),
               GameMode.pva => 'solo_vs_ai'.tr(),
               GameMode.lan => 'hotspot_wifi_two'.tr(),
+              GameMode.online => 'play_online'.tr(),
             },
             style: TextStyle(
               fontWeight: FontWeight.w800,

@@ -1,8 +1,11 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:grandmaster_chess/core/theme/app_colors.dart';
+import 'package:grandmaster_chess/core/widgets/hint_reward_dialog.dart';
+import 'package:grandmaster_chess/features/gameplay/presentation/providers/hint_quota_provider.dart';
 import 'package:grandmaster_chess/features/puzzles/domain/entities/chess_puzzle.dart';
 import 'package:grandmaster_chess/features/puzzles/domain/services/puzzle_share_service.dart';
 import 'package:grandmaster_chess/features/puzzles/presentation/pages/puzzles_hub_screen.dart';
@@ -89,7 +92,13 @@ class _PuzzleScreenState extends ConsumerState<PuzzleScreen> {
             ),
             PuzzleBottomBar(
               isSolved: state.status == PuzzlePlayStatus.solved,
-              onHint: notifier.requestHint,
+              hintLabel: '${'hint'.tr()} (${ref.watch(hintQuotaProvider)})',
+              onHint: () async {
+                if (await HintRewardDialog.consumeOrPromptReward(
+                    context, ref)) {
+                  notifier.requestHint();
+                }
+              },
               onRetry: notifier.resetPuzzle,
               onNextPractice: notifier.loadNextOfflinePractice,
               onShare: puzzle != null ? share : null,

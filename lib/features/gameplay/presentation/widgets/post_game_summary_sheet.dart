@@ -10,6 +10,7 @@ import 'package:grandmaster_chess/features/gameplay/domain/services/match_outcom
 import 'package:grandmaster_chess/features/gameplay/presentation/providers/chess_game_notifier.dart';
 import 'package:grandmaster_chess/features/gameplay/presentation/providers/game_state.dart';
 import 'package:grandmaster_chess/features/gameplay/presentation/pages/mistake_review_screen.dart';
+import 'package:grandmaster_chess/features/online/presentation/providers/online_match_provider.dart';
 import 'package:grandmaster_chess/features/gameplay/presentation/widgets/game_report/player_report_section.dart';
 import 'package:grandmaster_chess/features/gameplay/presentation/widgets/game_report/report_action_buttons.dart';
 import 'package:grandmaster_chess/features/gameplay/presentation/widgets/game_report/report_dialog_header.dart';
@@ -40,8 +41,10 @@ class _PostGameSummarySheetState extends ConsumerState<PostGameSummarySheet>
   @override
   void initState() {
     super.initState();
-    final isVsAi = widget.state.gameMode == GameMode.pva;
-    _tabController = TabController(length: isVsAi ? 1 : 2, vsync: this);
+    final isSingleReport =
+        widget.state.gameMode == GameMode.pva ||
+        widget.state.gameMode == GameMode.online;
+    _tabController = TabController(length: isSingleReport ? 1 : 2, vsync: this);
   }
 
   @override
@@ -61,22 +64,28 @@ class _PostGameSummarySheetState extends ConsumerState<PostGameSummarySheet>
     final colors = context.appColors;
     final state = widget.state;
     final isVsAi = state.gameMode == GameMode.pva;
+    final isOnline = state.gameMode == GameMode.online;
+    final isSingleReport = isVsAi || isOnline;
     final resolved = MatchOutcomeResolver.resolve(state);
 
-    final tabs = isVsAi
+    final tabs = isSingleReport
         ? [Tab(text: 'your_report'.tr())]
         : [Tab(text: 'white_report'.tr()), Tab(text: 'black_report'.tr())];
-    final colorsList = isVsAi
+    final colorsList = isSingleReport
         ? [state.playerColor]
         : [PieceColor.white, PieceColor.black];
 
-    final reviewRecords = isVsAi
+    final reviewRecords = isSingleReport
         ? _recordsFor(state.playerColor)
         : state.moveRecords;
     final mistakes = GameAnalyzerService.extractMistakes(reviewRecords);
 
     void playAgain() {
       Navigator.pop(context);
+      if (isOnline) {
+        ref.read(onlineMatchProvider.notifier).offerOrAcceptRematch();
+        return;
+      }
       ref.read(chessGameProvider.notifier).initGame(
             state.gameMode,
             playerColor: state.playerColor,
@@ -102,7 +111,7 @@ class _PostGameSummarySheetState extends ConsumerState<PostGameSummarySheet>
             ReportDialogHeader(
               outcome: resolved.outcome,
               title: switch (resolved.outcome) {
-                MatchOutcome.win => isVsAi
+                MatchOutcome.win => isSingleReport
                     ? 'victory_title'.tr()
                     : 'side_wins_title'.tr(
                         namedArgs: {
@@ -115,7 +124,7 @@ class _PostGameSummarySheetState extends ConsumerState<PostGameSummarySheet>
                 MatchOutcome.draw => 'draw_title'.tr(),
               },
               subtitle: resolved.subtitle,
-              showTabs: !isVsAi,
+              showTabs: !isSingleReport,
               tabController: _tabController,
               tabs: tabs,
             ),
@@ -154,6 +163,9 @@ class _PostGameSummarySheetState extends ConsumerState<PostGameSummarySheet>
               },
               onRematch: playAgain,
               onHome: () {
+                if (isOnline) {
+                  ref.read(onlineMatchProvider.notifier).leaveMatch();
+                }
                 Navigator.of(context).popUntil((route) => route.isFirst);
               },
             ),

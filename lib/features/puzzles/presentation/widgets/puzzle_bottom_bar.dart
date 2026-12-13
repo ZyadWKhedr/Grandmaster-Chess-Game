@@ -5,6 +5,7 @@ import 'package:grandmaster_chess/core/theme/app_colors.dart';
 
 class PuzzleBottomBar extends StatelessWidget {
   final VoidCallback onHint;
+  final String? hintLabel;
   final VoidCallback onRetry;
   final VoidCallback onNextPractice;
   final VoidCallback? onShare;
@@ -13,6 +14,7 @@ class PuzzleBottomBar extends StatelessWidget {
   const PuzzleBottomBar({
     super.key,
     required this.onHint,
+    this.hintLabel,
     required this.onRetry,
     required this.onNextPractice,
     this.onShare,
@@ -38,7 +40,7 @@ class PuzzleBottomBar extends StatelessWidget {
             children: [
               _BarItem(
                 icon: Icons.lightbulb_outline_rounded,
-                label: 'hint'.tr(),
+                label: hintLabel ?? 'hint'.tr(),
                 onTap: onHint,
               ),
               _BarItem(

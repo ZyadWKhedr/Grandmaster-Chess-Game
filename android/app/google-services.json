@@ -1,0 +1,30 @@
+{
+  "project_info": {
+    "project_number": "596853962752",
+    "firebase_url": "https://grandmaster-chess-8a3db-default-rtdb.firebaseio.com",
+    "project_id": "grandmaster-chess-8a3db",
+    "storage_bucket": "grandmaster-chess-8a3db.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:596853962752:android:d9ce554ba57bf68beac0e5",
+        "android_client_info": {
+          "package_name": "com.zyadkhidr.grandmaster_chess"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDcWICrgqBQASYDVmVBEej67MVZCoGItzQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

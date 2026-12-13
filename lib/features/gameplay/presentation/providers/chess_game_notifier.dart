@@ -6,6 +6,7 @@ import 'package:grandmaster_chess/core/services/sound_service.dart';
 import 'package:grandmaster_chess/features/ai/domain/services/roast_selector_service.dart';
 import 'package:grandmaster_chess/features/ai/presentation/providers/bot_roast_provider.dart';
 import 'package:grandmaster_chess/features/lan/presentation/providers/lan_match_provider.dart';
+import 'package:grandmaster_chess/features/online/presentation/providers/online_match_provider.dart';
 import 'package:grandmaster_chess/features/gameplay/domain/entities/move.dart';
 import 'package:grandmaster_chess/features/gameplay/domain/entities/piece.dart';
 import 'package:grandmaster_chess/features/gameplay/domain/entities/square_position.dart';
@@ -103,7 +104,9 @@ class ChessGameNotifier extends StateNotifier<GameState> {
       return;
     }
 
-    if ((state.gameMode == GameMode.pva || state.gameMode == GameMode.lan) &&
+    if ((state.gameMode == GameMode.pva ||
+            state.gameMode == GameMode.lan ||
+            state.gameMode == GameMode.online) &&
         state.turn != state.playerColor) {
       return;
     }
@@ -133,7 +136,9 @@ class ChessGameNotifier extends StateNotifier<GameState> {
       return;
     }
 
-    if ((state.gameMode == GameMode.pva || state.gameMode == GameMode.lan) &&
+    if ((state.gameMode == GameMode.pva ||
+            state.gameMode == GameMode.lan ||
+            state.gameMode == GameMode.online) &&
         state.turn != state.playerColor) {
       return;
     }
@@ -169,6 +174,14 @@ class ChessGameNotifier extends StateNotifier<GameState> {
       isTabletopMode: state.isTabletopMode,
     );
     _handleStateUpdates(newState);
+    if (state.gameMode == GameMode.online &&
+        newState.pendingPromotion == null &&
+        newState.lastMove != null) {
+      _ref?.read(onlineMatchProvider.notifier).sendMove(
+            newState.lastMove!,
+            promotion: type,
+          );
+    }
   }
 
   bool get canUndo => state.gameMode == GameMode.pva
@@ -196,7 +209,9 @@ class ChessGameNotifier extends StateNotifier<GameState> {
         state.status == GameStatus.timeout) {
       return;
     }
-    if ((state.gameMode == GameMode.pva || state.gameMode == GameMode.lan) &&
+    if ((state.gameMode == GameMode.pva ||
+            state.gameMode == GameMode.lan ||
+            state.gameMode == GameMode.online) &&
         state.turn != state.playerColor) {
       return;
     }
@@ -213,12 +228,15 @@ class ChessGameNotifier extends StateNotifier<GameState> {
       return;
     }
     _gameTimer?.cancel();
-    final losingTurn =
-        (state.gameMode == GameMode.pva || state.gameMode == GameMode.lan)
-            ? state.playerColor
-            : state.turn;
+    final losingTurn = (state.gameMode == GameMode.pva ||
+            state.gameMode == GameMode.lan ||
+            state.gameMode == GameMode.online)
+        ? state.playerColor
+        : state.turn;
     if (state.gameMode == GameMode.lan) {
       _ref?.read(lanMatchProvider.notifier).sendResign();
+    } else if (state.gameMode == GameMode.online) {
+      _ref?.read(onlineMatchProvider.notifier).sendResign();
     }
     state = state.copyWith(
       turn: losingTurn,
@@ -266,6 +284,9 @@ class ChessGameNotifier extends StateNotifier<GameState> {
             whiteMs: state.whiteTime?.inMilliseconds,
             blackMs: state.blackTime?.inMilliseconds,
           );
+    } else if (state.gameMode == GameMode.online &&
+        newState.pendingPromotion == null) {
+      _ref?.read(onlineMatchProvider.notifier).sendMove(move);
     }
   }
 
@@ -309,7 +330,30 @@ class ChessGameNotifier extends StateNotifier<GameState> {
     _soundService?.playGameEnd();
   }
 
+  void applyRemoteDraw() {
+    _gameTimer?.cancel();
+    state = state.copyWith(
+      status: GameStatus.draw,
+      selected: () => null,
+      possibleMoves: [],
+      hintMove: () => null,
+    );
+    _soundService?.playGameEnd();
+  }
+
+  void applyRemoteTimeout(PieceColor losingColor) {
+    _gameTimer?.cancel();
+    state = state.copyWith(
+      turn: losingColor,
+      status: GameStatus.timeout,
+      selected: () => null,
+      possibleMoves: [],
+    );
+    _soundService?.playGameEnd();
+  }
+
   void undoMove() {
+    if (state.gameMode == GameMode.online) return;
     if (state.gameMode == GameMode.lan) {
       _ref?.read(lanMatchProvider.notifier).requestUndo();
       return;
