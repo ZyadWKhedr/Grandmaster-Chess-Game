@@ -19,7 +19,7 @@ class OnlineTimeControl {
 
   static const OnlineTimeControl blitz3 = OnlineTimeControl(
     id: '3+0',
-    label: '3+0',
+    label: '3 min',
     categoryKey: 'blitz',
     initialMs: 3 * 60 * 1000,
     incrementMs: 0,
@@ -27,7 +27,7 @@ class OnlineTimeControl {
 
   static const OnlineTimeControl blitz5 = OnlineTimeControl(
     id: '5+0',
-    label: '5+0',
+    label: '5 min',
     categoryKey: 'blitz',
     initialMs: 5 * 60 * 1000,
     incrementMs: 0,
@@ -35,7 +35,7 @@ class OnlineTimeControl {
 
   static const OnlineTimeControl rapid10 = OnlineTimeControl(
     id: '10+0',
-    label: '10+0',
+    label: '10 min',
     categoryKey: 'rapid',
     initialMs: 10 * 60 * 1000,
     incrementMs: 0,
@@ -102,6 +102,35 @@ class OnlineMatch {
   });
 
   bool get isWhiteTurn => moves.length.isEven;
+
+  OnlineMatch copyWith({
+    OnlineMatchStatus? status,
+    String? Function()? rematchOfferBy,
+  }) {
+    return OnlineMatch(
+      matchId: matchId,
+      whiteUid: whiteUid,
+      blackUid: blackUid,
+      whiteName: whiteName,
+      blackName: blackName,
+      whiteRating: whiteRating,
+      blackRating: blackRating,
+      timeControlMs: timeControlMs,
+      incrementMs: incrementMs,
+      whiteRemainingMs: whiteRemainingMs,
+      blackRemainingMs: blackRemainingMs,
+      lastMoveAt: lastMoveAt,
+      moves: moves,
+      status: status ?? this.status,
+      winnerUid: winnerUid,
+      endReason: endReason,
+      roomCode: roomCode,
+      drawOfferBy: drawOfferBy,
+      rematchOfferBy:
+          rematchOfferBy != null ? rematchOfferBy() : this.rematchOfferBy,
+      lastReaction: lastReaction,
+    );
+  }
 
   factory OnlineMatch.fromMap(String matchId, Map<dynamic, dynamic> map) {
     final rawMoves = map['moves'];

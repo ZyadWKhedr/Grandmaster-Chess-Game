@@ -8,6 +8,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 class OnlineAuthRepository {
   static const _nicknameKey = 'online_player_nickname';
   static const _ratingKey = 'online_player_rating';
+  static const _winsKey = 'online_player_wins';
+  static const _drawsKey = 'online_player_draws';
+  static const _lossesKey = 'online_player_losses';
 
   final FirebaseAuth _auth;
   final SharedPreferences _prefs;
@@ -20,11 +23,13 @@ class OnlineAuthRepository {
       final credential = await _auth.signInAnonymously();
       user = credential.user;
     }
-    final uid = user?.uid ?? '';
     return OnlinePlayerProfile(
-      uid: uid,
+      uid: user?.uid ?? '',
       nickname: getOrCreateNickname(),
       rating: getRating(),
+      wins: getWins(),
+      draws: getDraws(),
+      losses: getLosses(),
     );
   }
 
@@ -47,9 +52,20 @@ class OnlineAuthRepository {
   }
 
   int getRating() => _prefs.getInt(_ratingKey) ?? 1200;
+  int getWins() => _prefs.getInt(_winsKey) ?? 0;
+  int getDraws() => _prefs.getInt(_drawsKey) ?? 0;
+  int getLosses() => _prefs.getInt(_lossesKey) ?? 0;
 
-  Future<void> saveRating(int rating) async {
+  Future<void> saveRecord({
+    required int rating,
+    required int wins,
+    required int draws,
+    required int losses,
+  }) async {
     await _prefs.setInt(_ratingKey, rating.clamp(100, 3500));
+    await _prefs.setInt(_winsKey, wins);
+    await _prefs.setInt(_drawsKey, draws);
+    await _prefs.setInt(_lossesKey, losses);
   }
 }
 

@@ -26,5 +26,19 @@
     "Mis circuitos patinaron un milisegundo.",
     "Disfruta esa ventaja mientras te dure.",
     "¿Acabas de mirar un módulo de análisis?"
+  ],
+  "playerUndo": [
+    "Retroceder en el tiempo no salvará esa jugada.",
+    "¿Otro deshacer? ¿Reiniciamos el universo también?",
+    "Ctrl+Z no es un movimiento legal de ajedrez.",
+    "¿Deshaciendo otra vez? ¡Pensé que esto era ajedrez serio!",
+    "Deshaz todo lo que quieras, igual ganaré."
+  ],
+  "playerHint": [
+    "¿Pidiendo una pista? ¡Creí que eras el Gran Maestro!",
+    "¿Quieres que juegue ambos bandos por ti?",
+    "El botón de pista trabaja horas extras hoy.",
+    "¿Usando pistas contra mí? Qué confesión.",
+    "A este paso, deja que el motor juegue por ti."
   ]
 }

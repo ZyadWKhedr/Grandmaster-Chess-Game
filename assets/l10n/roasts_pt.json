@@ -26,5 +26,19 @@
     "Meus circuitos falharam por um milissegundo.",
     "Aproveite essa vantagem enquanto dura.",
     "Você deu uma olhada na engine agora?"
+  ],
+  "playerUndo": [
+    "Voltar no tempo não vai salvar essa estratégia.",
+    "Outro desfazer? Quer reiniciar o universo também?",
+    "Ctrl+Z não é um lance legal no xadrez.",
+    "Desfazendo de novo? Achei que era xadrez de verdade!",
+    "Desfaça o quanto quiser, eu ainda vou vencer."
+  ],
+  "playerHint": [
+    "Pedindo dica? Achei que você era o Grande Mestre!",
+    "Quer que eu jogue dos dois lados por você?",
+    "O botão de dica está fazendo hora extra hoje.",
+    "Usando dica contra mim? Bela confissão.",
+    "Nesse ritmo, deixe o motor jogar no seu lugar."
   ]
 }

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:grandmaster_chess/core/theme/app_colors.dart';
+import 'package:grandmaster_chess/core/widgets/responsive_scaffold_body.dart';
 import 'package:grandmaster_chess/features/gameplay/presentation/pages/layouts/narrow_game_layout.dart';
 import 'package:grandmaster_chess/features/gameplay/presentation/pages/layouts/wide_game_layout.dart';
 import 'package:grandmaster_chess/features/gameplay/presentation/providers/chess_game_notifier.dart';
@@ -106,7 +107,10 @@ class ChessGamePage extends ConsumerWidget {
                   if (constraints.maxWidth > 800) {
                     return WideGameLayout(state: state);
                   }
-                  return NarrowGameLayout(state: state);
+                  return ResponsiveScaffoldBody(
+                    maxWidth: 760,
+                    child: NarrowGameLayout(state: state),
+                  );
                 },
               ),
             ),

@@ -26,5 +26,19 @@
     "Meine Schaltkreise sind kurz ausgerutscht.",
     "Genieß den Vorteil, solange er anhält.",
     "Hast du gerade etwa eine Engine gefragt?"
+  ],
+  "playerUndo": [
+    "Die Zeit zurückzudrehen rettet diese Strategie auch nicht.",
+    "Schon wieder rückgängig? Sollen wir das Universum neu starten?",
+    "Strg+Z ist kein legaler Schachzug.",
+    "Schon wieder zurücknehmen? Ich dachte, wir spielen richtiges Schach!",
+    "Nimm ruhig weiter zurück, ich gewinne trotzdem."
+  ],
+  "playerHint": [
+    "Du brauchst einen Tipp? Ich dachte, du bist der Großmeister!",
+    "Soll ich gleich beide Seiten für dich spielen?",
+    "Der Tipp-Button macht heute Überstunden.",
+    "Ein Tipp gegen mich? Mutiges Eingeständnis.",
+    "Lass doch gleich die Engine für dich ziehen."
   ]
 }

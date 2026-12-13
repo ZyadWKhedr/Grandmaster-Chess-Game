@@ -1,4 +1,5 @@
 import 'package:chess/chess.dart' as chess_lib;
+import 'package:easy_localization/easy_localization.dart';
 import 'package:grandmaster_chess/features/gameplay/domain/entities/piece.dart';
 import 'package:grandmaster_chess/features/gameplay/domain/services/move_validator.dart';
 import 'package:grandmaster_chess/features/gameplay/presentation/providers/game_state.dart';
@@ -88,8 +89,11 @@ class MatchOutcomeResolver {
     final winnerColor =
         state.turn != PieceColor.white ? PieceColor.white : PieceColor.black;
     final winnerName = winnerColor == PieceColor.white ? 'White' : 'Black';
-    final reason =
-        state.status == GameStatus.timeout ? 'Time Out' : 'Checkmate';
+    final reason = switch (state.endReason) {
+      'resign' => 'resigned'.tr(),
+      'abandoned' => 'abandoned'.tr(),
+      _ => state.status == GameStatus.timeout ? 'Time Out' : 'Checkmate',
+    };
 
     if (isVsAi) {
       final isPlayerVictory = winnerColor == state.playerColor;
@@ -131,6 +135,7 @@ class MatchOutcomeResolver {
   }
 
   static String _drawReason(GameState state) {
+    if (state.endReason == 'agreed_draw') return 'draw_by_agreement'.tr();
     if (state.halfMoveClock >= 100) return '50-Move Rule';
     if (state.positionCounts.values.any((c) => c >= 3)) {
       return 'Threefold Repetition';

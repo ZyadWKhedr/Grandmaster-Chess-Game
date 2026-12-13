@@ -147,6 +147,10 @@ class _PostGameSummarySheetState extends ConsumerState<PostGameSummarySheet>
             ),
             ReportActionButtons(
               hasMistakes: mistakes.isNotEmpty,
+              rematchLabel: isOnline &&
+                      ref.watch(onlineMatchProvider).hasOutgoingRematchOffer
+                  ? 'rematch_sent'.tr()
+                  : null,
               onPrimaryTap: () {
                 if (mistakes.isNotEmpty) {
                   Navigator.of(context).push(
@@ -161,7 +165,10 @@ class _PostGameSummarySheetState extends ConsumerState<PostGameSummarySheet>
                   playAgain();
                 }
               },
-              onRematch: playAgain,
+              onRematch: isOnline &&
+                      ref.watch(onlineMatchProvider).hasOutgoingRematchOffer
+                  ? null
+                  : playAgain,
               onHome: () {
                 if (isOnline) {
                   ref.read(onlineMatchProvider.notifier).leaveMatch();

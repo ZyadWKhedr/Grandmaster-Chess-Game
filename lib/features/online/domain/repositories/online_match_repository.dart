@@ -17,6 +17,13 @@ abstract class OnlineMatchRepository {
     required String roomCode,
   });
 
+  Future<OnlineMatch?> joinOpenMatch({
+    required OnlinePlayerProfile player,
+    required String matchId,
+  });
+
+  Stream<List<OnlineMatch>> watchOpenTables({int limit = 3});
+
   Stream<OnlineMatch?> watchMatch(String matchId);
 
   Future<void> cancelWaitingMatch(String matchId);

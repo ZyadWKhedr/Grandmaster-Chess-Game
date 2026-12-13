@@ -80,9 +80,11 @@ class MistakeReviewBoard extends StatelessWidget {
                       children: [
                         if (piece != null)
                           Center(
-                            child: piece.render(
-                              fontSize: 30.sp,
-                              pieceSetId: appearance.selectedPieceSetId,
+                            child: LayoutBuilder(
+                              builder: (_, sqConstraints) => piece.render(
+                                fontSize: sqConstraints.maxWidth * 0.82,
+                                pieceSetId: appearance.selectedPieceSetId,
+                              ),
                             ),
                           ),
                         if (vr == 7)

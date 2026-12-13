@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:grandmaster_chess/core/theme/app_colors.dart';
+import 'package:grandmaster_chess/features/home/presentation/widgets/home_ad_dock.dart';
 import 'package:grandmaster_chess/features/puzzles/presentation/pages/puzzle_screen.dart';
 import 'package:grandmaster_chess/features/puzzles/presentation/providers/puzzle_streak_provider.dart';
 import 'package:grandmaster_chess/features/puzzles/presentation/widgets/daily_puzzle_highlight_card.dart';
@@ -116,6 +117,7 @@ class _PuzzlesHubScreenState extends ConsumerState<PuzzlesHubScreen> {
               ),
             ),
           ),
+          bottomNavigationBar: const HomeAdDock(),
         ),
       ),
     );

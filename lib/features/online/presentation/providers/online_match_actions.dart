@@ -143,6 +143,9 @@ class OnlineMatchActions {
       } else {
         gn.applyRemoteResign(
           match.winnerUid == match.whiteUid ? PieceColor.black : PieceColor.white,
+          reason: match.endReason == OnlineEndReason.abandoned
+              ? 'abandoned'
+              : 'resign',
         );
       }
     }

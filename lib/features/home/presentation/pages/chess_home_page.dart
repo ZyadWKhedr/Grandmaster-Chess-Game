@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:grandmaster_chess/core/theme/app_colors.dart';
+import 'package:grandmaster_chess/core/widgets/responsive_scaffold_body.dart';
 import 'package:grandmaster_chess/features/home/presentation/widgets/home_actions_section.dart';
 import 'package:grandmaster_chess/features/home/presentation/widgets/home_ad_dock.dart';
 import 'package:grandmaster_chess/features/home/presentation/widgets/home_engagement_grid.dart';
@@ -30,10 +31,8 @@ class ChessHomePage extends ConsumerWidget {
             Expanded(
               child: SafeArea(
                 bottom: false,
-                child: Center(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 560),
-                    child: Column(
+                child: ResponsiveScaffoldBody(
+                  child: Column(
                       children: [
                         HomeTopBar(
                           onSettingsTap: () => Navigator.of(context).push(
@@ -67,7 +66,6 @@ class ChessHomePage extends ConsumerWidget {
                           ),
                         ],
                       ),
-                  ),
                 ),
               ),
             ),

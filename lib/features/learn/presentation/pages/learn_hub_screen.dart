@@ -4,6 +4,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/responsive_scaffold_body.dart';
+import '../../../home/presentation/widgets/home_ad_dock.dart';
 import '../../../puzzles/data/repositories/puzzle_repository_impl.dart';
 import '../../../puzzles/domain/entities/chess_puzzle.dart';
 import '../../../puzzles/presentation/pages/puzzle_screen.dart';
@@ -59,7 +61,8 @@ class LearnHubScreen extends ConsumerWidget {
             style: TextStyle(fontWeight: FontWeight.w700, fontSize: 18),
           ),
         ),
-        body: ListView(
+        body: ResponsiveScaffoldBody(
+          child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
             LearnSectionLabel('fundamentals_and_vision'.tr()),
@@ -127,6 +130,8 @@ class LearnHubScreen extends ConsumerWidget {
             ),
           ],
         ),
+        ),
+        bottomNavigationBar: const HomeAdDock(),
       ),
     );
   }

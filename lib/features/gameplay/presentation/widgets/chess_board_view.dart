@@ -34,7 +34,10 @@ class ChessBoardView extends ConsumerWidget {
       textDirection: TextDirection.ltr,
       child: AspectRatio(
         aspectRatio: 1,
-      child: Container(
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final squareSize = constraints.maxWidth / 8;
+            return Container(
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(8.r),
           border: Border.all(color: colors.borderHairline, width: 1),
@@ -154,6 +157,7 @@ class ChessBoardView extends ConsumerWidget {
                           state,
                           isFlipped,
                           appearance.selectedPieceSetId,
+                          squareSize,
                         ),
                       ),
                     ],
@@ -164,7 +168,9 @@ class ChessBoardView extends ConsumerWidget {
             ),
           ),
         ),
-      ),
+            );
+          },
+        ),
       ),
     );
   }
@@ -174,19 +180,23 @@ class ChessBoardView extends ConsumerWidget {
     GameState state,
     bool isFlipped,
     String pieceSetId,
+    double squareSize,
   ) {
     if (piece == null) return const SizedBox.shrink();
 
-    final double size = switch (piece.type) {
-      PieceType.king => 40.sp,
-      PieceType.queen => 38.sp,
-      PieceType.bishop => 36.sp,
-      PieceType.knight => 36.sp,
-      PieceType.rook => 34.sp,
-      PieceType.pawn => 30.sp,
+    final double ratio = switch (piece.type) {
+      PieceType.king => 0.86,
+      PieceType.queen => 0.84,
+      PieceType.bishop => 0.80,
+      PieceType.knight => 0.80,
+      PieceType.rook => 0.76,
+      PieceType.pawn => 0.68,
     };
 
-    final widget = piece.render(fontSize: size, pieceSetId: pieceSetId);
+    final widget = piece.render(
+      fontSize: squareSize * ratio,
+      pieceSetId: pieceSetId,
+    );
     final topColor = isFlipped ? PieceColor.white : PieceColor.black;
     if (state.gameMode == GameMode.pvp &&
         state.isTabletopMode &&

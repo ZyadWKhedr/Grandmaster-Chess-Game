@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
@@ -218,6 +219,7 @@ class ChessGameNotifier extends StateNotifier<GameState> {
     final bestMove = _aiService.findBestMove(state);
     if (bestMove != null) {
       state = state.copyWith(hintMove: () => bestMove);
+      _triggerRoast(RoastMood.playerHint);
     }
   }
 
@@ -244,6 +246,7 @@ class ChessGameNotifier extends StateNotifier<GameState> {
       selected: () => null,
       possibleMoves: [],
       hintMove: () => null,
+      endReason: () => 'resign',
     );
     _soundService?.playGameEnd();
   }
@@ -254,12 +257,17 @@ class ChessGameNotifier extends StateNotifier<GameState> {
         state.status == GameStatus.timeout) {
       return;
     }
+    if (state.gameMode == GameMode.pva && Random().nextBool()) {
+      _triggerRoast(RoastMood.botTrashTalk);
+      return;
+    }
     _gameTimer?.cancel();
     state = state.copyWith(
       status: GameStatus.draw,
       selected: () => null,
       possibleMoves: [],
       hintMove: () => null,
+      endReason: () => 'agreed_draw',
     );
     _soundService?.playGameEnd();
   }
@@ -319,13 +327,14 @@ class ChessGameNotifier extends StateNotifier<GameState> {
     }
   }
 
-  void applyRemoteResign(PieceColor resigningColor) {
+  void applyRemoteResign(PieceColor resigningColor, {String reason = 'resign'}) {
     _gameTimer?.cancel();
     state = state.copyWith(
       turn: resigningColor,
       status: GameStatus.checkmate,
       selected: () => null,
       possibleMoves: [],
+      endReason: () => reason,
     );
     _soundService?.playGameEnd();
   }
@@ -337,6 +346,7 @@ class ChessGameNotifier extends StateNotifier<GameState> {
       selected: () => null,
       possibleMoves: [],
       hintMove: () => null,
+      endReason: () => 'agreed_draw',
     );
     _soundService?.playGameEnd();
   }
@@ -367,6 +377,7 @@ class ChessGameNotifier extends StateNotifier<GameState> {
               isBoardFlipped: state.isBoardFlipped,
               isTabletopMode: state.isTabletopMode,
             );
+        _triggerRoast(RoastMood.playerUndo);
       }
     } else {
       if (_stateHistory.isNotEmpty) {
@@ -417,18 +428,8 @@ class ChessGameNotifier extends StateNotifier<GameState> {
           : RoastMood.botTrashTalk;
 
       // Clear sentinel until localized roast resolves (prevents 1-frame flash)
-      final ref = _ref;
       newState = newState.copyWith(clearMessage: true);
-      if (ref != null) {
-        ref.read(botRoastProvider.notifier).nextRoast(mood: mood).then((
-          localized,
-        ) {
-          if (!mounted || localized == null) return;
-          HapticFeedback.lightImpact();
-          state = state.copyWith(aiMessage: localized);
-          _scheduleRoastClear();
-        });
-      }
+      _triggerRoast(mood);
     }
 
     state = newState;
@@ -443,6 +444,19 @@ class ChessGameNotifier extends StateNotifier<GameState> {
     if (state.gameMode == GameMode.pva && state.turn != state.playerColor) {
       _makeAiMove();
     }
+  }
+
+  void _triggerRoast(RoastMood mood) {
+    final ref = _ref;
+    if (ref == null) return;
+    final roastState = ref.read(botRoastProvider);
+    if (!roastState.isEnabled) return;
+    ref.read(botRoastProvider.notifier).nextRoast(mood: mood).then((localized) {
+      if (!mounted || localized == null) return;
+      HapticFeedback.lightImpact();
+      state = state.copyWith(aiMessage: localized);
+      _scheduleRoastClear();
+    });
   }
 
   void _scheduleRoastClear() {

@@ -26,5 +26,19 @@
     "Devrelerim bir milisaniyeliğine kaydı.",
     "Bu üstünlüğün tadını çıkar, uzun sürmeyecek.",
     "Az önce motordan kopya mı çektin?"
+  ],
+  "playerUndo": [
+    "Zamanı geri almak bu stratejiyi kurtarmaz.",
+    "Bir geri alma daha mı? Evreni de yeniden başlatalım mı?",
+    "Ctrl+Z satrançta geçerli bir hamle değil.",
+    "Yine mi hamle geri alıyorsun? Gerçek satranç oynuyoruz sanmıştım!",
+    "İstediğin kadar geri al, yine ben kazanacağım."
+  ],
+  "playerHint": [
+    "İpucu mu istiyorsun? Büyükusta sensin sanıyordum!",
+    "İki tarafı da senin yerine ben mi oynayayım?",
+    "İpucu butonu bugün fazla mesai yapıyor.",
+    "Bana karşı ipucu mu? Cesur bir itiraf.",
+    "Bu gidişle motor senin yerine oynasın."
   ]
 }

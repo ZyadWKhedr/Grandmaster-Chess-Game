@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:grandmaster_chess/core/theme/app_colors.dart';
+import 'package:grandmaster_chess/core/widgets/responsive_scaffold_body.dart';
 import 'package:grandmaster_chess/features/learn/data/repositories/opening_study_repository.dart';
 import 'package:grandmaster_chess/features/learn/domain/entities/opening_study.dart';
 import 'package:grandmaster_chess/features/learn/presentation/pages/study_viewer_screen.dart';
@@ -57,7 +58,8 @@ class _OpeningStudiesCatalogScreenState
           ),
         ),
         body: SafeArea(
-          child: Padding(
+          child: ResponsiveScaffoldBody(
+            child: Padding(
             padding: EdgeInsets.symmetric(horizontal: 16.w),
             child: Column(
               children: [
@@ -167,6 +169,7 @@ class _OpeningStudiesCatalogScreenState
               ],
             ),
           ),
+        ),
         ),
       ),
     );

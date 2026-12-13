@@ -1,33 +1,66 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:grandmaster_chess/core/constants/app_ads_config.dart';
-import 'package:grandmaster_chess/core/providers/ad_provider.dart';
 
-class BannerAdWidget extends ConsumerWidget {
+class BannerAdWidget extends StatefulWidget {
   const BannerAdWidget({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    if (!AppAdsConfig.adsEnabled) return const SizedBox.shrink();
+  State<BannerAdWidget> createState() => _BannerAdWidgetState();
+}
 
-    // Watch the state directly - will rebuild when state changes
-    final adState = ref.watch(bannerAdProvider);
+class _BannerAdWidgetState extends State<BannerAdWidget> {
+  BannerAd? _bannerAd;
+  bool _isLoaded = false;
 
-    debugPrint(
-      'BannerAdWidget build: isLoaded=${adState.isLoaded}, hasAd=${adState.bannerAd != null}',
+  @override
+  void initState() {
+    super.initState();
+    _loadBanner();
+  }
+
+  void _loadBanner() {
+    if (!AppAdsConfig.adsEnabled) return;
+    final ad = BannerAd(
+      adUnitId: AppAdsConfig.bannerAdUnitId,
+      request: const AdRequest(),
+      size: AdSize.banner,
+      listener: BannerAdListener(
+        onAdLoaded: (ad) {
+          if (!mounted) {
+            ad.dispose();
+            return;
+          }
+          setState(() {
+            _bannerAd = ad as BannerAd;
+            _isLoaded = true;
+          });
+        },
+        onAdFailedToLoad: (ad, error) {
+          ad.dispose();
+          debugPrint('BannerAd failed to load: $error');
+        },
+      ),
     );
+    ad.load();
+  }
 
-    if (adState.isLoaded && adState.bannerAd != null) {
-      return Container(
-        alignment: Alignment.center,
-        width: adState.bannerAd!.size.width.toDouble(),
-        height: adState.bannerAd!.size.height.toDouble(),
-        child: AdWidget(ad: adState.bannerAd!),
-      );
+  @override
+  void dispose() {
+    _bannerAd?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!AppAdsConfig.adsEnabled || !_isLoaded || _bannerAd == null) {
+      return const SizedBox.shrink();
     }
 
-    // Show placeholder or nothing while loading
-    return const SizedBox.shrink();
+    return SizedBox(
+      width: _bannerAd!.size.width.toDouble(),
+      height: _bannerAd!.size.height.toDouble(),
+      child: AdWidget(ad: _bannerAd!),
+    );
   }
 }

@@ -143,9 +143,11 @@ class PuzzleBoardView extends ConsumerWidget {
                         ),
                       if (piece != null)
                         Center(
-                          child: piece.render(
-                            fontSize: 36.sp,
-                            pieceSetId: appearance.selectedPieceSetId,
+                          child: LayoutBuilder(
+                            builder: (_, sqConstraints) => piece.render(
+                              fontSize: sqConstraints.maxWidth * 0.82,
+                              pieceSetId: appearance.selectedPieceSetId,
+                            ),
                           ),
                         ),
                     ],

@@ -64,6 +64,8 @@ class SettingsRowTile extends StatelessWidget {
               Expanded(
                 child: Text(
                   title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontSize: 15.sp,
                     fontWeight: FontWeight.w500,
@@ -81,11 +83,12 @@ class SettingsRowTile extends StatelessWidget {
               else ...[
                 if (trailingText != null)
                   ConstrainedBox(
-                    constraints: BoxConstraints(maxWidth: 130.w),
+                    constraints: BoxConstraints(maxWidth: 135.w),
                     child: Text(
                       trailingText!,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.end,
                       style: TextStyle(
                         fontSize: 14.sp,
                         color: colors.textSecondary,

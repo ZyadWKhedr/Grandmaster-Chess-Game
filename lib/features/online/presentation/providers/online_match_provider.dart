@@ -1,13 +1,18 @@
 import 'dart:async';
+import 'dart:math';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:grandmaster_chess/features/gameplay/domain/entities/move.dart';
 import 'package:grandmaster_chess/features/gameplay/domain/entities/piece.dart';
 import 'package:grandmaster_chess/features/gameplay/presentation/providers/chess_game_notifier.dart';
 import 'package:grandmaster_chess/features/gameplay/presentation/providers/game_state.dart';
+import 'package:grandmaster_chess/features/home/presentation/providers/bot_selection_provider.dart';
 import 'package:grandmaster_chess/features/online/data/repositories/firebase_online_match_repository.dart';
+import 'package:grandmaster_chess/features/online/data/services/online_rejoin_storage.dart';
 import 'package:grandmaster_chess/features/online/data/services/online_simulated_opponent_service.dart';
+import 'package:grandmaster_chess/features/settings/presentation/providers/theme_provider.dart';
 import 'package:grandmaster_chess/features/online/domain/entities/online_match.dart';
 import 'package:grandmaster_chess/features/online/domain/entities/online_player_profile.dart';
+import 'package:grandmaster_chess/features/online/domain/entities/room_join_exception.dart';
 import 'package:grandmaster_chess/features/online/domain/repositories/online_auth_repository.dart';
 import 'package:grandmaster_chess/features/online/domain/repositories/online_match_repository.dart';
 import 'package:grandmaster_chess/features/online/presentation/providers/online_match_actions.dart';
@@ -22,6 +27,8 @@ class OnlineMatchNotifier extends Notifier<OnlineMatchState> {
   Timer? _disconnectTimer;
   Timer? _reactionTimer;
   Timer? _quickMatchFallbackTimer;
+  Timer? _searchElapsedTimer;
+  Timer? _rejoinTimer;
   SimulatedOpponentProfile? _simOpponent;
   OnlinePlayerProfile? _simLocalProfile;
   late final OnlineSimulatedController _simController =
@@ -43,14 +50,26 @@ class OnlineMatchNotifier extends Notifier<OnlineMatchState> {
   void selectTimeControl(OnlineTimeControl tc) =>
       state = state.copyWith(selectedTimeControl: tc, errorMessage: () => null);
 
+  void selectPreferredSide(SidePreference side) =>
+      state = state.copyWith(preferredSide: side, errorMessage: () => null);
+
   Future<void> startQuickMatch() async {
     _cleanup();
     state = state.copyWith(
         lobbyStatus: OnlineLobbyStatus.searching,
+        searchElapsedSeconds: 0,
         isSimulatedOpponent: false,
         errorMessage: () => null);
+    _searchElapsedTimer = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (state.lobbyStatus == OnlineLobbyStatus.searching) {
+        state = state.copyWith(
+          searchElapsedSeconds: state.searchElapsedSeconds + 1,
+        );
+      }
+    });
+    final fallbackSeconds = 5 + Random().nextInt(8);
     _quickMatchFallbackTimer = Timer(
-      const Duration(seconds: 6),
+      Duration(seconds: fallbackSeconds),
       _fallbackToSimulatedOpponent,
     );
     try {
@@ -88,10 +107,17 @@ class OnlineMatchNotifier extends Notifier<OnlineMatchState> {
     _simLocalProfile = profile;
     _simOpponent = OnlineSimulatedOpponentService.generateNear(profile.rating);
 
+    final forcedColor = switch (state.preferredSide) {
+      SidePreference.white => PieceColor.white,
+      SidePreference.black => PieceColor.black,
+      SidePreference.random => null,
+    };
+
     state = _simController.startMatch(
       profile: profile,
       opponent: _simOpponent!,
       timeControl: state.selectedTimeControl,
+      forceLocalColor: forcedColor,
     );
 
     if (state.localColor == PieceColor.black) {
@@ -132,14 +158,45 @@ class OnlineMatchNotifier extends Notifier<OnlineMatchState> {
       if (match == null) {
         state = state.copyWith(
             lobbyStatus: OnlineLobbyStatus.error,
-            errorMessage: () => 'online_room_not_found');
+            errorMessage: () => 'room_not_found');
+        return false;
+      }
+      _attachMatch(match, profile.uid, OnlineLobbyStatus.playing);
+      return true;
+    } on RoomJoinException catch (e) {
+      state = state.copyWith(
+          lobbyStatus: OnlineLobbyStatus.error,
+          errorMessage: () => e.translationKey);
+      return false;
+    } catch (e) {
+      state = state.copyWith(
+          lobbyStatus: OnlineLobbyStatus.error,
+          errorMessage: () => 'connection_error');
+      return false;
+    }
+  }
+
+  Future<bool> joinOpenMatch(String matchId) async {
+    _cleanup();
+    state = state.copyWith(errorMessage: () => null);
+    try {
+      final profile =
+          await ref.read(onlineAuthRepositoryProvider).ensureSignedIn();
+      final match = await _repo.joinOpenMatch(player: profile, matchId: matchId);
+      if (match == null) {
+        state = state.copyWith(
+          lobbyStatus: OnlineLobbyStatus.error,
+          errorMessage: () => 'online_room_not_found',
+        );
         return false;
       }
       _attachMatch(match, profile.uid, OnlineLobbyStatus.playing);
       return true;
     } catch (e) {
       state = state.copyWith(
-          lobbyStatus: OnlineLobbyStatus.error, errorMessage: () => e.toString());
+        lobbyStatus: OnlineLobbyStatus.error,
+        errorMessage: () => e.toString(),
+      );
       return false;
     }
   }
@@ -189,12 +246,18 @@ class OnlineMatchNotifier extends Notifier<OnlineMatchState> {
     _appliedMovesCount = _actions.syncMoves(match, _appliedMovesCount);
     if (match.status == OnlineMatchStatus.finished) {
       _disconnectTimer?.cancel();
+      OnlineRejoinStorage.clear(ref.read(sharedPreferencesProvider));
       _ratingUpdated = _actions.syncFinishedState(match, uid, _ratingUpdated);
     }
   }
 
   void _onMatchStarted(OnlineMatch match, String uid, PieceColor myColor) {
     _gameInitialized = true;
+    _rejoinTimer?.cancel();
+    OnlineRejoinStorage.saveActiveMatch(
+      ref.read(sharedPreferencesProvider),
+      match.matchId,
+    );
     _repo.registerPresence(match.matchId, uid);
     final oppUid = myColor == PieceColor.white ? match.blackUid : match.whiteUid;
     if (oppUid != null) {
@@ -299,9 +362,19 @@ class OnlineMatchNotifier extends Notifier<OnlineMatchState> {
   Future<void> respondDraw(bool accept) => _actions.respondDraw(state, accept);
 
   Future<void> offerOrAcceptRematch() async {
+    if (state.hasOutgoingRematchOffer) return;
     if (state.isSimulatedOpponent &&
         _simLocalProfile != null &&
-        _simOpponent != null) {
+        _simOpponent != null &&
+        state.match != null) {
+      final waitingMatch =
+          state.match!.copyWith(rematchOfferBy: () => state.localUid);
+      state = state.copyWith(match: () => waitingMatch);
+      await Future.delayed(const Duration(milliseconds: 1500));
+      if (state.match?.matchId != waitingMatch.matchId ||
+          !state.isSimulatedOpponent) {
+        return;
+      }
       final nextColor = state.localColor == PieceColor.white
           ? PieceColor.black
           : PieceColor.white;
@@ -315,6 +388,13 @@ class OnlineMatchNotifier extends Notifier<OnlineMatchState> {
       return;
     }
     await _actions.offerOrAcceptRematch(state);
+  }
+
+  void declineRematch() {
+    if (state.match == null) return;
+    state = state.copyWith(
+      match: () => state.match!.copyWith(rematchOfferBy: () => null),
+    );
   }
 
   Future<void> sendReaction(String id) async {
@@ -347,9 +427,62 @@ class OnlineMatchNotifier extends Notifier<OnlineMatchState> {
     state = const OnlineMatchState();
   }
 
+  void checkPendingRejoin() {
+    final prefs = ref.read(sharedPreferencesProvider);
+    final info = OnlineRejoinStorage.readActive(prefs);
+    if (info == null) {
+      if (state.rejoinMatchId != null) {
+        state = state.copyWith(rejoinMatchId: () => null, rejoinSecondsLeft: 0);
+      }
+      return;
+    }
+    _rejoinTimer?.cancel();
+    state = state.copyWith(
+      rejoinMatchId: () => info.matchId,
+      rejoinSecondsLeft: info.secondsLeft,
+    );
+    _rejoinTimer = Timer.periodic(const Duration(seconds: 1), (t) {
+      final next = state.rejoinSecondsLeft - 1;
+      if (next <= 0) {
+        t.cancel();
+        OnlineRejoinStorage.clear(ref.read(sharedPreferencesProvider));
+        state = state.copyWith(rejoinMatchId: () => null, rejoinSecondsLeft: 0);
+      } else {
+        state = state.copyWith(rejoinSecondsLeft: next);
+      }
+    });
+  }
+
+  Future<bool> rejoinActiveMatch() async {
+    final id = state.rejoinMatchId;
+    if (id == null) return false;
+    try {
+      final profile =
+          await ref.read(onlineAuthRepositoryProvider).ensureSignedIn();
+      final match = await _repo.watchMatch(id).first;
+      if (match == null || match.status != OnlineMatchStatus.playing) {
+        await OnlineRejoinStorage.clear(ref.read(sharedPreferencesProvider));
+        state = state.copyWith(
+          rejoinMatchId: () => null,
+          rejoinSecondsLeft: 0,
+          errorMessage: () => 'room_already_started',
+        );
+        return false;
+      }
+      _rejoinTimer?.cancel();
+      _attachMatch(match, profile.uid, OnlineLobbyStatus.playing);
+      _appliedMovesCount = _actions.syncMoves(match, 0);
+      return true;
+    } catch (_) {
+      state = state.copyWith(errorMessage: () => 'connection_error');
+      return false;
+    }
+  }
+
   Future<void> leaveMatch() async {
     final m = state.match;
     final uid = state.localUid;
+    await OnlineRejoinStorage.clear(ref.read(sharedPreferencesProvider));
     if (m != null && uid != null && !state.isSimulatedOpponent) {
       await _repo.clearPresence(m.matchId, uid);
     }
@@ -359,6 +492,8 @@ class OnlineMatchNotifier extends Notifier<OnlineMatchState> {
 
   void _cleanup() {
     _quickMatchFallbackTimer?.cancel();
+    _searchElapsedTimer?.cancel();
+    _rejoinTimer?.cancel();
     _matchSub?.cancel();
     _presenceSub?.cancel();
     _disconnectTimer?.cancel();
@@ -374,3 +509,10 @@ class OnlineMatchNotifier extends Notifier<OnlineMatchState> {
 final onlineMatchProvider = NotifierProvider<OnlineMatchNotifier, OnlineMatchState>(
   OnlineMatchNotifier.new,
 );
+
+final openTablesProvider = StreamProvider.autoDispose<List<OnlineMatch>>((ref) {
+  return ref
+      .watch(onlineMatchRepositoryProvider)
+      .watchOpenTables(limit: 3)
+      .handleError((_, __) {});
+});

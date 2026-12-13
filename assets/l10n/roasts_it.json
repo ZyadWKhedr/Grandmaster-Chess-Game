@@ -26,5 +26,19 @@
     "I miei circuiti sono scivolati per un millisecondo.",
     "Goditi questo vantaggio finché dura.",
     "Hai sbirciato un motore per caso?"
+  ],
+  "playerUndo": [
+    "Tornare indietro nel tempo non salverà questa strategia.",
+    "Un altro annulla? Riavviamo anche l'universo?",
+    "Ctrl+Z non è una mossa legale negli scacchi.",
+    "Ritiri la mossa di nuovo? Pensavo giocassimo sul serio!",
+    "Annulla pure quanto vuoi, vincerò lo stesso."
+  ],
+  "playerHint": [
+    "Chiedi un suggerimento? Pensavo fossi tu il Gran Maestro!",
+    "Vuoi che giochi entrambe le parti al posto tuo?",
+    "Il pulsante suggerimento fa gli straordinari oggi.",
+    "Un aiuto contro di me? Bella ammissione.",
+    "A questo punto lascia giocare il motore al posto tuo."
   ]
 }

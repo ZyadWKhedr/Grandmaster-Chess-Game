@@ -62,6 +62,7 @@ class GameState {
   final Move? hintMove;
   final bool isBoardFlipped;
   final bool isTabletopMode;
+  final String? endReason;
 
   const GameState({
     required this.board,
@@ -94,6 +95,7 @@ class GameState {
     this.hintMove,
     this.isBoardFlipped = false,
     this.isTabletopMode = true,
+    this.endReason,
   });
 
   factory GameState.initial({
@@ -198,6 +200,7 @@ class GameState {
     Move? Function()? hintMove,
     bool? isBoardFlipped,
     bool? isTabletopMode,
+    String? Function()? endReason,
   }) {
     return GameState(
       board: board ?? this.board,
@@ -238,6 +241,7 @@ class GameState {
       hintMove: hintMove != null ? hintMove() : this.hintMove,
       isBoardFlipped: isBoardFlipped ?? this.isBoardFlipped,
       isTabletopMode: isTabletopMode ?? this.isTabletopMode,
+      endReason: endReason != null ? endReason() : this.endReason,
     );
   }
 }

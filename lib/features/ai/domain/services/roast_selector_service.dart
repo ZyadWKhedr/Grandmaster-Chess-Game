@@ -1,6 +1,6 @@
 import 'dart:math';
 
-enum RoastMood { botTrashTalk, botDefeatedExcuse }
+enum RoastMood { botTrashTalk, botDefeatedExcuse, playerUndo, playerHint }
 
 class RoastSelectorService {
   final Random _random = Random();

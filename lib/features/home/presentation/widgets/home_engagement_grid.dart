@@ -5,6 +5,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:grandmaster_chess/core/theme/app_colors.dart';
 import 'package:grandmaster_chess/features/gameplay/presentation/providers/chess_game_notifier.dart';
 import 'package:grandmaster_chess/features/gameplay/presentation/providers/game_state.dart';
+import 'package:grandmaster_chess/features/home/presentation/pages/match_history_page.dart';
 import 'package:grandmaster_chess/features/home/presentation/providers/home_actions_provider.dart';
 import 'package:grandmaster_chess/features/home/presentation/providers/home_stats_provider.dart';
 import 'package:grandmaster_chess/features/home/presentation/widgets/daily_puzzle_preview.dart';
@@ -179,7 +180,11 @@ class _HistoryOrResumeCard extends StatelessWidget {
     final colors = context.appColors;
 
     return FlatHomeCard(
-      onTap: hasActiveGame ? onResumeTap : null,
+      onTap: hasActiveGame
+          ? onResumeTap
+          : () => Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const MatchHistoryPage()),
+              ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

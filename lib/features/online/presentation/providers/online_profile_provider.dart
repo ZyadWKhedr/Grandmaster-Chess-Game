@@ -10,12 +10,21 @@ class OnlineProfileNotifier extends Notifier<AsyncValue<OnlinePlayerProfile>> {
   }
 
   Future<void> _load() async {
+    final repo = ref.read(onlineAuthRepositoryProvider);
     try {
-      final repo = ref.read(onlineAuthRepositoryProvider);
       final profile = await repo.ensureSignedIn();
       state = AsyncValue.data(profile);
-    } catch (e, st) {
-      state = AsyncValue.error(e, st);
+    } catch (_) {
+      state = AsyncValue.data(
+        OnlinePlayerProfile(
+          uid: 'local_player',
+          nickname: repo.getOrCreateNickname(),
+          rating: repo.getRating(),
+          wins: repo.getWins(),
+          draws: repo.getDraws(),
+          losses: repo.getLosses(),
+        ),
+      );
     }
   }
 
@@ -24,18 +33,36 @@ class OnlineProfileNotifier extends Notifier<AsyncValue<OnlinePlayerProfile>> {
     await repo.saveNickname(nickname);
     final current = state.asData?.value;
     if (current != null) {
-      state = AsyncValue.data(current.copyWith(nickname: repo.getOrCreateNickname()));
+      state = AsyncValue.data(
+        current.copyWith(nickname: repo.getOrCreateNickname()),
+      );
     }
   }
 
   Future<void> applyMatchResult({required bool? isWin}) async {
-    if (isWin == null) return;
     final repo = ref.read(onlineAuthRepositoryProvider);
     final current = state.asData?.value;
     if (current == null) return;
-    final nextRating = (current.rating + (isWin ? 16 : -14)).clamp(100, 3500);
-    await repo.saveRating(nextRating);
-    state = AsyncValue.data(current.copyWith(rating: nextRating));
+    final nextRating = isWin == null
+        ? current.rating
+        : (current.rating + (isWin ? 16 : -14)).clamp(100, 3500);
+    final nextWins = current.wins + (isWin == true ? 1 : 0);
+    final nextDraws = current.draws + (isWin == null ? 1 : 0);
+    final nextLosses = current.losses + (isWin == false ? 1 : 0);
+    await repo.saveRecord(
+      rating: nextRating,
+      wins: nextWins,
+      draws: nextDraws,
+      losses: nextLosses,
+    );
+    state = AsyncValue.data(
+      current.copyWith(
+        rating: nextRating,
+        wins: nextWins,
+        draws: nextDraws,
+        losses: nextLosses,
+      ),
+    );
   }
 }
 

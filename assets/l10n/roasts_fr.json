@@ -26,5 +26,19 @@
     "Mes circuits ont dérapé une milliseconde.",
     "Profite de cet avantage tant qu'il dure.",
     "Tu n'aurais pas consulté un moteur par hasard ?"
+  ],
+  "playerUndo": [
+    "Remonter le temps ne sauvera pas cette stratégie.",
+    "Encore une annulation ? On redémarre l'univers aussi ?",
+    "Ctrl+Z n'est pas un coup légal aux échecs.",
+    "Tu annules encore ? Je croyais qu'on jouait sérieusement !",
+    "Annule autant que tu veux, je gagnerai quand même."
+  ],
+  "playerHint": [
+    "Un indice ? Je croyais que tu étais Grand Maître !",
+    "Tu veux que je joue les deux côtés pour toi ?",
+    "Le bouton d'indice fait des heures supplémentaires aujourd'hui.",
+    "Utiliser un indice contre moi ? Bel aveu.",
+    "À ce stade, laisse le moteur jouer à ta place."
   ]
 }

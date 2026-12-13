@@ -20,47 +20,59 @@ class HomeTopBar extends ConsumerWidget {
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 10.h),
       child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Container(
-            padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 7.h),
-            decoration: BoxDecoration(
-              color: colors.surfaceHighlight,
-              borderRadius: BorderRadius.circular(20.r),
-              border: Border.all(color: colors.borderHairline, width: 1),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(
-                  Icons.emoji_events_rounded,
-                  color: colors.accentGold,
-                  size: 16.sp,
-                ),
-                SizedBox(width: 6.w),
-                Text(
-                  'wins_count'.tr(namedArgs: {'count': '${stats.wins}'}),
-                  style: TextStyle(
-                    fontSize: 13.sp,
-                    fontWeight: FontWeight.w700,
-                    color: colors.textPrimary,
+          Flexible(
+            child: Container(
+              padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 7.h),
+              decoration: BoxDecoration(
+                color: colors.surfaceHighlight,
+                borderRadius: BorderRadius.circular(20.r),
+                border: Border.all(color: colors.borderHairline, width: 1),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    Icons.emoji_events_rounded,
+                    color: colors.accentGold,
+                    size: 16.sp,
                   ),
-                ),
-              ],
+                  SizedBox(width: 6.w),
+                  Flexible(
+                    child: Text(
+                      'wins_count'.tr(namedArgs: {'count': '${stats.wins}'}),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 13.sp,
+                        fontWeight: FontWeight.w700,
+                        color: colors.textPrimary,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ),
-          const Spacer(),
-          _TopIconButton(
-            icon: isDark ? Icons.light_mode_rounded : Icons.dark_mode_rounded,
-            tooltip: isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode',
-            onTap: () => ref
-                .read(themeProvider.notifier)
-                .toggleTheme(Theme.of(context).brightness),
           ),
           SizedBox(width: 8.w),
-          _TopIconButton(
-            icon: Icons.settings_rounded,
-            tooltip: 'settings'.tr(),
-            onTap: onSettingsTap,
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _TopIconButton(
+                icon: isDark ? Icons.light_mode_rounded : Icons.dark_mode_rounded,
+                tooltip: isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode',
+                onTap: () => ref
+                    .read(themeProvider.notifier)
+                    .toggleTheme(Theme.of(context).brightness),
+              ),
+              SizedBox(width: 8.w),
+              _TopIconButton(
+                icon: Icons.settings_rounded,
+                tooltip: 'settings'.tr(),
+                onTap: onSettingsTap,
+              ),
+            ],
           ),
         ],
       ),

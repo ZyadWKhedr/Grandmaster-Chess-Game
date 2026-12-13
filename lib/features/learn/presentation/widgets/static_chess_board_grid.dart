@@ -32,6 +32,7 @@ class StaticChessBoardGrid extends StatelessWidget {
   final String? highlightUci;
   final ValueChanged<String>? onSquareTap;
   final Widget? overlay;
+  final bool isFlipped;
 
   const StaticChessBoardGrid({
     super.key,
@@ -41,6 +42,7 @@ class StaticChessBoardGrid extends StatelessWidget {
     this.highlightUci,
     this.onSquareTap,
     this.overlay,
+    this.isFlipped = false,
   });
 
   @override
@@ -65,8 +67,8 @@ class StaticChessBoardGrid extends StatelessWidget {
               ),
               itemCount: 64,
               itemBuilder: (_, idx) {
-                final r = idx ~/ 8;
-                final col = idx % 8;
+                final r = isFlipped ? 7 - (idx ~/ 8) : idx ~/ 8;
+                final col = isFlipped ? 7 - (idx % 8) : idx % 8;
                 final sq = '${String.fromCharCode(97 + col)}${8 - r}';
                 final isLight = (col + (8 - r)) % 2 != 0;
                 final isSelected = selectedSquare == sq;
@@ -86,9 +88,11 @@ class StaticChessBoardGrid extends StatelessWidget {
                     child: piece == null
                         ? null
                         : Center(
-                            child: piece.render(
-                              fontSize: 30,
-                              pieceSetId: appearance.selectedPieceSetId,
+                            child: LayoutBuilder(
+                              builder: (_, sqConstraints) => piece.render(
+                                fontSize: sqConstraints.maxWidth * 0.82,
+                                pieceSetId: appearance.selectedPieceSetId,
+                              ),
                             ),
                           ),
                   ),

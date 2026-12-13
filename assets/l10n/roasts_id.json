@@ -26,5 +26,19 @@
     "Sirkuitku sempat terpeleset satu milidetik.",
     "Nikmati keunggulan itu selagi masih ada.",
     "Kamu barusan mengintip mesin catur ya?"
+  ],
+  "playerUndo": [
+    "Memutar waktu tidak akan menyelamatkan strategi itu.",
+    "Undo lagi? Mau sekalian restart alam semesta?",
+    "Ctrl+Z bukan langkah catur yang sah.",
+    "Batal langkah lagi? Kirain kita main catur sungguhan!",
+    "Silakan undo sepuasnya, aku tetap menang."
+  ],
+  "playerHint": [
+    "Minta petunjuk? Kirain kamu Grandmaster!",
+    "Mau aku mainkan kedua sisi sekalian?",
+    "Tombol petunjuk lembur terus hari ini.",
+    "Pakai petunjuk lawan aku? Pengakuan yang jujur.",
+    "Sekalian saja biarkan engine yang main buat kamu."
   ]
 }

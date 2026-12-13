@@ -3,7 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:grandmaster_chess/core/providers/ad_provider.dart';
 import 'package:grandmaster_chess/core/theme/app_colors.dart';
+import 'package:grandmaster_chess/core/widgets/responsive_scaffold_body.dart';
 import 'package:grandmaster_chess/features/gameplay/domain/entities/piece.dart';
 import 'package:grandmaster_chess/features/gameplay/presentation/providers/chess_game_notifier.dart';
 import 'package:grandmaster_chess/features/gameplay/presentation/providers/game_state.dart';
@@ -11,6 +13,8 @@ import 'package:grandmaster_chess/features/gameplay/presentation/widgets/capture
 import 'package:grandmaster_chess/features/gameplay/presentation/widgets/chess_board_view.dart';
 import 'package:grandmaster_chess/features/gameplay/presentation/widgets/post_game_summary_sheet.dart';
 import 'package:grandmaster_chess/features/gameplay/presentation/widgets/promotion_dialog.dart';
+import 'package:grandmaster_chess/features/gameplay/presentation/widgets/resign_confirm_dialog.dart';
+import 'package:grandmaster_chess/features/home/presentation/providers/match_history_provider.dart';
 import 'package:grandmaster_chess/features/online/presentation/providers/online_match_provider.dart';
 import 'package:grandmaster_chess/features/online/presentation/providers/online_profile_provider.dart';
 import 'package:grandmaster_chess/features/online/presentation/widgets/online_game_bars.dart';
@@ -43,9 +47,17 @@ class OnlineGameScreen extends ConsumerWidget {
         if (next.status == GameStatus.timeout) {
           onlineNotifier.sendTimeout(next.turn);
         }
-        Future.delayed(const Duration(milliseconds: 400), () {
-          if (context.mounted) PostGameSummarySheet.show(context, next);
-        });
+        ref.read(matchHistoryProvider.notifier).recordMatch(
+              gameState: next,
+              customOpponentName: onlineState.opponentName,
+            );
+        ref.read(interstitialAdProvider).showAd(
+          onAdDismissed: () {
+            Future.delayed(const Duration(milliseconds: 400), () {
+              if (context.mounted) PostGameSummarySheet.show(context, next);
+            });
+          },
+        );
       }
     });
 
@@ -69,14 +81,7 @@ class OnlineGameScreen extends ConsumerWidget {
         appBar: AppBar(
           backgroundColor: colors.backgroundPrimary,
           elevation: 0,
-          leading: IconButton(
-            icon: Icon(Icons.arrow_back_ios_new_rounded,
-                color: colors.textPrimary, size: 20.sp),
-            onPressed: () async {
-              await onlineNotifier.leaveMatch();
-              if (context.mounted) Navigator.of(context).pop();
-            },
-          ),
+          automaticallyImplyLeading: false,
           title: Text(
             'play_online'.tr(),
             style: TextStyle(
@@ -87,10 +92,22 @@ class OnlineGameScreen extends ConsumerWidget {
               icon: Icon(Icons.swap_vert_rounded, color: colors.textPrimary),
               onPressed: gameNotifier.toggleFlipBoard,
             ),
+            if (isFinished)
+              IconButton(
+                icon: Icon(Icons.close_rounded, color: colors.textPrimary),
+                onPressed: () async {
+                  await onlineNotifier.leaveMatch();
+                  if (context.mounted) Navigator.of(context).pop();
+                },
+              ),
           ],
         ),
         body: SafeArea(
-          child: Column(
+          child: ResponsiveScaffoldBody(
+            maxWidth: 760,
+            child: PopScope(
+              canPop: isFinished,
+              child: Column(
             children: [
               if (onlineState.opponentDisconnectSeconds != null)
                 OnlineBannerBar(
@@ -121,9 +138,18 @@ class OnlineGameScreen extends ConsumerWidget {
                 OnlineBannerBar(
                   color: colors.primaryCta,
                   text: 'online_rematch_offered'.tr(),
-                  trailing: TextButton(
-                    onPressed: onlineNotifier.offerOrAcceptRematch,
-                    child: Text('accept'.tr()),
+                  trailing: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      TextButton(
+                        onPressed: onlineNotifier.offerOrAcceptRematch,
+                        child: Text('accept'.tr()),
+                      ),
+                      TextButton(
+                        onPressed: onlineNotifier.declineRematch,
+                        child: Text('decline'.tr()),
+                      ),
+                    ],
                   ),
                 ),
               OnlinePlayerStrip(
@@ -136,6 +162,10 @@ class OnlineGameScreen extends ConsumerWidget {
                     : gameState.blackTime,
                 captured: oppCaptured,
                 materialAdvantage: -myMat,
+                reactionId:
+                    onlineState.activeReactionSenderUid != onlineState.localUid
+                        ? onlineState.activeReactionId
+                        : null,
               ),
               const Expanded(
                 child: Center(
@@ -158,16 +188,17 @@ class OnlineGameScreen extends ConsumerWidget {
               ),
               OnlineReactionBar(
                 onSendReaction: onlineNotifier.sendReaction,
-                activeReactionId: onlineState.activeReactionId,
-                isOpponentReaction:
-                    onlineState.activeReactionSenderUid != onlineState.localUid,
               ),
               SizedBox(height: 6.h),
               OnlineBottomBar(
                 isFinished: isFinished,
                 hasOutgoingDraw: onlineState.hasOutgoingDrawOffer,
                 hasOutgoingRematch: onlineState.hasOutgoingRematchOffer,
-                onResign: gameNotifier.resign,
+                onResign: () async {
+                  if (await ResignConfirmDialog.show(context)) {
+                    gameNotifier.resign();
+                  }
+                },
                 onOfferDraw: onlineNotifier.offerDraw,
                 onRematch: onlineNotifier.offerOrAcceptRematch,
                 onSummary: () => PostGameSummarySheet.show(context, gameState),
@@ -175,7 +206,9 @@ class OnlineGameScreen extends ConsumerWidget {
             ],
           ),
         ),
+        ),
       ),
+    ),
     );
   }
 }

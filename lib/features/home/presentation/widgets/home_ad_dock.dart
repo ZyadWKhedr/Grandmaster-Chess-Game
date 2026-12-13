@@ -21,7 +21,12 @@ class HomeAdDock extends StatelessWidget {
       ),
       child: const SafeArea(
         top: false,
-        child: Center(child: BannerAdWidget()),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            BannerAdWidget(),
+          ],
+        ),
       ),
     );
   }

@@ -3,6 +3,7 @@ import 'package:grandmaster_chess/features/gameplay/domain/entities/move.dart';
 import 'package:grandmaster_chess/features/gameplay/domain/entities/piece.dart';
 import 'package:grandmaster_chess/features/online/data/services/uci_move_codec.dart';
 import 'package:grandmaster_chess/features/online/domain/entities/online_match.dart';
+import 'package:grandmaster_chess/features/online/domain/entities/room_join_exception.dart';
 
 void main() {
   group('UciMoveCodec', () {
@@ -45,6 +46,28 @@ void main() {
       expect(match.status, OnlineMatchStatus.playing);
       expect(match.moves, ['e2e4', 'c7c5']);
       expect(match.isWhiteTurn, isTrue);
+    });
+  });
+
+  group('normalizeRoomCode & RoomJoinException', () {
+    test('normalizes spaces, hyphens, and lowercase identically', () {
+      expect(normalizeRoomCode(' k7m-92p '), 'K7M92P');
+      expect(normalizeRoomCode('a1b 2c3'), 'A1B2C3');
+    });
+
+    test('maps failures to distinct localization keys', () {
+      expect(
+        const RoomJoinException(RoomJoinFailure.notFound).translationKey,
+        'room_not_found',
+      );
+      expect(
+        const RoomJoinException(RoomJoinFailure.alreadyStarted).translationKey,
+        'room_already_started',
+      );
+      expect(
+        const RoomJoinException(RoomJoinFailure.connectionError).translationKey,
+        'connection_error',
+      );
     });
   });
 }

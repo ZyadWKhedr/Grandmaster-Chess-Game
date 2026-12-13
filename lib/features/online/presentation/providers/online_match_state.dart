@@ -1,4 +1,5 @@
 import 'package:grandmaster_chess/features/gameplay/domain/entities/piece.dart';
+import 'package:grandmaster_chess/features/home/presentation/providers/bot_selection_provider.dart';
 import 'package:grandmaster_chess/features/online/domain/entities/online_match.dart';
 
 enum OnlineLobbyStatus { idle, searching, waitingRoom, playing, error }
@@ -6,6 +7,10 @@ enum OnlineLobbyStatus { idle, searching, waitingRoom, playing, error }
 class OnlineMatchState {
   final OnlineLobbyStatus lobbyStatus;
   final OnlineTimeControl selectedTimeControl;
+  final SidePreference preferredSide;
+  final int searchElapsedSeconds;
+  final String? rejoinMatchId;
+  final int rejoinSecondsLeft;
   final OnlineMatch? match;
   final String? localUid;
   final PieceColor? localColor;
@@ -18,6 +23,10 @@ class OnlineMatchState {
   const OnlineMatchState({
     this.lobbyStatus = OnlineLobbyStatus.idle,
     this.selectedTimeControl = OnlineTimeControl.blitz5,
+    this.preferredSide = SidePreference.random,
+    this.searchElapsedSeconds = 0,
+    this.rejoinMatchId,
+    this.rejoinSecondsLeft = 0,
     this.match,
     this.localUid,
     this.localColor,
@@ -66,6 +75,10 @@ class OnlineMatchState {
   OnlineMatchState copyWith({
     OnlineLobbyStatus? lobbyStatus,
     OnlineTimeControl? selectedTimeControl,
+    SidePreference? preferredSide,
+    int? searchElapsedSeconds,
+    String? Function()? rejoinMatchId,
+    int? rejoinSecondsLeft,
     OnlineMatch? Function()? match,
     String? Function()? localUid,
     PieceColor? Function()? localColor,
@@ -78,6 +91,11 @@ class OnlineMatchState {
     return OnlineMatchState(
       lobbyStatus: lobbyStatus ?? this.lobbyStatus,
       selectedTimeControl: selectedTimeControl ?? this.selectedTimeControl,
+      preferredSide: preferredSide ?? this.preferredSide,
+      searchElapsedSeconds: searchElapsedSeconds ?? this.searchElapsedSeconds,
+      rejoinMatchId:
+          rejoinMatchId != null ? rejoinMatchId() : this.rejoinMatchId,
+      rejoinSecondsLeft: rejoinSecondsLeft ?? this.rejoinSecondsLeft,
       match: match != null ? match() : this.match,
       localUid: localUid != null ? localUid() : this.localUid,
       localColor: localColor != null ? localColor() : this.localColor,

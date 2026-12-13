@@ -1,10 +1,13 @@
 import 'dart:async';
 import 'dart:math';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_database/firebase_database.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:grandmaster_chess/features/online/data/services/firebase_online_presence_service.dart';
 import 'package:grandmaster_chess/features/online/domain/entities/online_match.dart';
 import 'package:grandmaster_chess/features/online/domain/entities/online_player_profile.dart';
+import 'package:grandmaster_chess/features/online/domain/entities/room_join_exception.dart';
 import 'package:grandmaster_chess/features/online/domain/repositories/online_match_repository.dart';
 
 class FirebaseOnlineMatchRepository implements OnlineMatchRepository {
@@ -59,13 +62,22 @@ class FirebaseOnlineMatchRepository implements OnlineMatchRepository {
     required OnlinePlayerProfile player,
     required OnlineTimeControl timeControl,
   }) async {
-    final code = _generateRoomCode();
-    return _createWaitingRoom(
-      player: player,
+    final user = FirebaseAuth.instance.currentUser ??
+        (await FirebaseAuth.instance.signInAnonymously()).user;
+    final uid = user?.uid ?? player.uid;
+    final authPlayer = player.copyWith(uid: uid);
+    final code = normalizeRoomCode(_generateRoomCode());
+    final match = await _createWaitingRoom(
+      player: authPlayer,
       timeControl: timeControl,
       queueKey: 'friend_waiting',
       roomCode: code,
     );
+    await _db.ref('rooms/$code').set({
+      'matchId': match.matchId,
+      'whiteUid': uid,
+    });
+    return match;
   }
 
   @override
@@ -73,26 +85,62 @@ class FirebaseOnlineMatchRepository implements OnlineMatchRepository {
     required OnlinePlayerProfile player,
     required String roomCode,
   }) async {
-    final normalized = roomCode.replaceAll('-', '').trim().toUpperCase();
-    if (normalized.length != 6) return null;
+    final normalized = normalizeRoomCode(roomCode);
+    if (normalized.length != 6) {
+      throw const RoomJoinException(RoomJoinFailure.notFound);
+    }
+    try {
+      final user = FirebaseAuth.instance.currentUser ??
+          (await FirebaseAuth.instance.signInAnonymously()).user;
+      final authPlayer = player.copyWith(uid: user?.uid ?? player.uid);
 
-    final snap = await _matchesRef
-        .orderByChild('roomCode')
-        .equalTo(normalized)
-        .limitToFirst(3)
-        .get();
-    if (!snap.exists || snap.value is! Map) return null;
+      String? matchId;
+      final roomSnap = await _db.ref('rooms/$normalized').get();
+      if (roomSnap.exists && roomSnap.value is Map) {
+        matchId = (roomSnap.value as Map)['matchId']?.toString();
+      } else {
+        final querySnap = await _matchesRef
+            .orderByChild('roomCode')
+            .equalTo(normalized)
+            .limitToFirst(1)
+            .get();
+        if (querySnap.exists && querySnap.value is Map) {
+          matchId = (querySnap.value as Map).keys.first.toString();
+        }
+      }
 
-    for (final entry in (snap.value as Map).entries) {
-      final matchId = entry.key.toString();
+      if (matchId == null) {
+        throw const RoomJoinException(RoomJoinFailure.notFound);
+      }
+
+      final matchSnap = await _matchesRef.child(matchId).get();
+      if (!matchSnap.exists || matchSnap.value is! Map) {
+        throw const RoomJoinException(RoomJoinFailure.notFound);
+      }
+      final data = matchSnap.value as Map;
+      if (data['status'] != OnlineMatchStatus.waiting.name ||
+          data['blackUid'] != null) {
+        throw const RoomJoinException(RoomJoinFailure.alreadyStarted);
+      }
+
       final claimed = await _tryClaimRoom(
         matchId: matchId,
-        player: player,
+        player: authPlayer,
         newQueueKey: 'friend_playing',
       );
-      if (claimed != null) return claimed;
+      if (claimed == null) {
+        throw const RoomJoinException(RoomJoinFailure.alreadyStarted);
+      }
+      return claimed;
+    } on RoomJoinException {
+      rethrow;
+    } on FirebaseException catch (e) {
+      debugPrint('joinFriendRoom FirebaseException: ${e.code} ${e.message}');
+      throw RoomJoinException(RoomJoinFailure.connectionError, e.message);
+    } catch (e) {
+      debugPrint('joinFriendRoom error: $e');
+      throw RoomJoinException(RoomJoinFailure.connectionError, e.toString());
     }
-    return null;
   }
 
   Future<OnlineMatch> _createWaitingRoom({
@@ -136,26 +184,72 @@ class FirebaseOnlineMatchRepository implements OnlineMatchRepository {
     required OnlinePlayerProfile player,
     required String newQueueKey,
   }) async {
-    final result = await _matchesRef.child(matchId).runTransaction((current) {
-      if (current is! Map) return Transaction.abort();
+    try {
+      final snap = await _matchesRef.child(matchId).get();
+      if (!snap.exists || snap.value is! Map) return null;
       final map = Map<String, dynamic>.from(
-        current.map((k, v) => MapEntry(k.toString(), v)),
+        (snap.value as Map).map((k, v) => MapEntry(k.toString(), v)),
       );
       if (map['status'] != OnlineMatchStatus.waiting.name ||
           map['blackUid'] != null ||
           map['whiteUid'] == player.uid) {
-        return Transaction.abort();
+        return null;
       }
-      map['blackUid'] = player.uid;
-      map['blackName'] = player.nickname;
-      map['blackRating'] = player.rating;
-      map['status'] = OnlineMatchStatus.playing.name;
-      map['queueKey'] = newQueueKey;
-      map['lastMoveAt'] = ServerValue.timestamp;
-      return Transaction.success(map);
+
+      await _matchesRef.child(matchId).update({
+        'blackUid': player.uid,
+        'blackName': player.nickname,
+        'blackRating': player.rating,
+        'status': OnlineMatchStatus.playing.name,
+        'queueKey': newQueueKey,
+        'lastMoveAt': ServerValue.timestamp,
+      });
+
+      final updated = await _matchesRef.child(matchId).get();
+      if (!updated.exists || updated.value is! Map) return null;
+      return OnlineMatch.fromMap(matchId, updated.value as Map);
+    } on FirebaseException catch (e) {
+      debugPrint('_tryClaimRoom rejected: ${e.code} ${e.message}');
+      return null;
+    }
+  }
+
+  @override
+  Future<OnlineMatch?> joinOpenMatch({
+    required OnlinePlayerProfile player,
+    required String matchId,
+  }) {
+    return _tryClaimRoom(
+      matchId: matchId,
+      player: player,
+      newQueueKey: 'open_playing',
+    );
+  }
+
+  @override
+  Stream<List<OnlineMatch>> watchOpenTables({int limit = 3}) {
+    return _matchesRef
+        .orderByChild('status')
+        .equalTo(OnlineMatchStatus.waiting.name)
+        .limitToFirst(limit + 3)
+        .onValue
+        .map((event) {
+      final val = event.snapshot.value;
+      if (val is! Map) return <OnlineMatch>[];
+      final list = <OnlineMatch>[];
+      for (final entry in val.entries) {
+        if (entry.value is Map) {
+          final m = OnlineMatch.fromMap(
+            entry.key.toString(),
+            entry.value as Map,
+          );
+          if (m.roomCode == null && m.blackUid == null) {
+            list.add(m);
+          }
+        }
+      }
+      return list.take(limit).toList();
     });
-    if (!result.committed || result.snapshot.value is! Map) return null;
-    return OnlineMatch.fromMap(matchId, result.snapshot.value as Map);
   }
 
   @override

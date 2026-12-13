@@ -27,5 +27,19 @@
     "Enjoy that advantage while it lasts.",
     "Did you peek at an engine just now?",
     "Not bad. Let me turn up my CPU a notch."
+  ],
+  "playerUndo": [
+    "Rewinding time won't fix that strategy.",
+    "Another undo? Should we just restart the universe?",
+    "Ctrl+Z isn't a legal chess move, human.",
+    "Take-backs? I thought we were playing real chess!",
+    "Go ahead, undo it again. I'll still win."
+  ],
+  "playerHint": [
+    "Asking for a hint? I thought you were the Grandmaster!",
+    "Need me to play both sides for you?",
+    "Hint button working overtime today, huh?",
+    "Using a hint against me? Bold admission.",
+    "At this point, just let the engine play for you."
   ]
 }

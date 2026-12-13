@@ -5,6 +5,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:grandmaster_chess/core/theme/app_colors.dart';
 import 'package:grandmaster_chess/features/gameplay/presentation/providers/chess_game_notifier.dart';
 import 'package:grandmaster_chess/features/gameplay/presentation/providers/game_state.dart';
+import 'package:grandmaster_chess/features/gameplay/presentation/widgets/resign_confirm_dialog.dart';
 import 'package:grandmaster_chess/features/gameplay/presentation/widgets/restart_game_dialog.dart';
 import 'package:grandmaster_chess/features/home/presentation/widgets/move_history_widget.dart';
 import 'package:grandmaster_chess/features/settings/presentation/pages/settings_page.dart';
@@ -95,9 +96,13 @@ class MatchMenuSheet extends ConsumerWidget {
               icon: Icons.flag_outlined,
               label: 'resign'.tr(),
               color: colors.danger,
-              onTap: () {
-                Navigator.pop(context);
-                notifier.resign();
+              onTap: () async {
+                final navigator = Navigator.of(context);
+                final parentCtx = navigator.context;
+                navigator.pop();
+                if (await ResignConfirmDialog.show(parentCtx)) {
+                  notifier.resign();
+                }
               },
             ),
             _MenuTile(

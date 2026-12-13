@@ -1,8 +1,10 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:grandmaster_chess/core/theme/app_colors.dart';
 import 'package:grandmaster_chess/features/gameplay/domain/entities/piece.dart';
 import 'package:grandmaster_chess/features/gameplay/presentation/widgets/captured_pieces_strip.dart';
+import 'package:grandmaster_chess/features/online/domain/entities/online_reaction.dart';
 
 class OnlinePlayerStrip extends StatelessWidget {
   final String name;
@@ -12,6 +14,7 @@ class OnlinePlayerStrip extends StatelessWidget {
   final Duration? remainingTime;
   final List<Piece> captured;
   final int materialAdvantage;
+  final String? reactionId;
 
   const OnlinePlayerStrip({
     super.key,
@@ -22,6 +25,7 @@ class OnlinePlayerStrip extends StatelessWidget {
     required this.remainingTime,
     required this.captured,
     required this.materialAdvantage,
+    this.reactionId,
   });
 
   String _formatDuration(Duration? d) {
@@ -37,10 +41,16 @@ class OnlinePlayerStrip extends StatelessWidget {
     final colors = context.appColors;
     final isLowTime =
         remainingTime != null && remainingTime!.inSeconds <= 20 && isTurn;
+    final reaction =
+        reactionId != null ? OnlineReaction.byId(reactionId!) : null;
 
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 6.h),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
         children: [
           Container(
             width: 34.w,
@@ -144,6 +154,28 @@ class OnlinePlayerStrip extends StatelessWidget {
               ),
             ),
           ),
+        ],
+      ),
+          if (reaction != null)
+            Padding(
+              padding: EdgeInsets.only(top: 6.h, left: 44.w),
+              child: Container(
+                padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 5.h),
+                decoration: BoxDecoration(
+                  color: colors.surfaceElevated,
+                  borderRadius: BorderRadius.circular(14.r),
+                  border: Border.all(color: colors.accentGold, width: 1.2),
+                ),
+                child: Text(
+                  '${reaction.emoji} ${reaction.translationKey.tr()}',
+                  style: TextStyle(
+                    fontSize: 12.5.sp,
+                    fontWeight: FontWeight.w600,
+                    color: colors.textPrimary,
+                  ),
+                ),
+              ),
+            ),
         ],
       ),
     );

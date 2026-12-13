@@ -101,7 +101,7 @@ class OnlineSimulatedController {
     if (_disposed) return;
     final gs = ref.read(chessGameProvider);
     if (gs.status != GameStatus.ongoing && gs.status != GameStatus.check) return;
-    if (gs.moveHistory.length >= 20 && _random.nextDouble() < 0.35) {
+    if (_random.nextBool()) {
       ref.read(chessGameProvider.notifier).applyRemoteDraw();
       onAccepted();
     } else {

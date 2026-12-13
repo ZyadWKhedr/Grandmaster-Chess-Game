@@ -5,6 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:grandmaster_chess/app/localization/supported_locales.dart';
 import 'package:grandmaster_chess/core/theme/app_colors.dart';
+import 'package:grandmaster_chess/core/widgets/responsive_scaffold_body.dart';
+import 'package:grandmaster_chess/features/home/presentation/widgets/home_ad_dock.dart';
 import 'package:grandmaster_chess/features/ai/presentation/providers/bot_roast_provider.dart';
 import 'package:grandmaster_chess/features/online/presentation/providers/online_profile_provider.dart';
 import 'package:grandmaster_chess/features/online/presentation/widgets/online_nickname_dialog.dart';
@@ -49,7 +51,8 @@ class SettingsPage extends ConsumerWidget {
       value: isDark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
       child: Scaffold(
         backgroundColor: colors.backgroundPrimary,
-        body: CustomScrollView(
+        body: ResponsiveScaffoldBody(
+          child: CustomScrollView(
           physics: const BouncingScrollPhysics(),
           slivers: [
             SliverAppBar(
@@ -174,7 +177,9 @@ class SettingsPage extends ConsumerWidget {
                         badgeColor: const Color(0xFF007AFF),
                         title: 'language'.tr(),
                         trailingText: AppLocales.byCode(
-                          context.locale.languageCode,
+                          (EasyLocalization.of(context)?.locale ??
+                                  Localizations.localeOf(context))
+                              .languageCode,
                         ).nativeName,
                         onTap: () => pushPage(const LanguagePage()),
                       ),
@@ -188,6 +193,8 @@ class SettingsPage extends ConsumerWidget {
             ),
           ],
         ),
+        ),
+        bottomNavigationBar: const HomeAdDock(),
       ),
     );
   }

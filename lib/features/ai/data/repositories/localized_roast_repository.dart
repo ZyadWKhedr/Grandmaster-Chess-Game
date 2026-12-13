@@ -4,7 +4,15 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:grandmaster_chess/features/ai/domain/services/roast_selector_service.dart';
 
-enum RoastTrigger { playerBlunder, botCapture, botCheck, gameOverWin, botExcuse }
+enum RoastTrigger {
+  playerBlunder,
+  botCapture,
+  botCheck,
+  gameOverWin,
+  botExcuse,
+  playerUndo,
+  playerHint,
+}
 
 class LocalizedRoastRepository {
   final Random _random = Random();
@@ -53,6 +61,12 @@ class LocalizedRoastRepository {
     final bank = await _loadForLanguage(languageCode);
     if (mood == RoastMood.botDefeatedExcuse) {
       return bank[RoastTrigger.botExcuse.name] ?? const <String>[];
+    }
+    if (mood == RoastMood.playerUndo) {
+      return bank[RoastTrigger.playerUndo.name] ?? const <String>[];
+    }
+    if (mood == RoastMood.playerHint) {
+      return bank[RoastTrigger.playerHint.name] ?? const <String>[];
     }
     return <String>[
       ...(bank[RoastTrigger.playerBlunder.name] ?? const <String>[]),

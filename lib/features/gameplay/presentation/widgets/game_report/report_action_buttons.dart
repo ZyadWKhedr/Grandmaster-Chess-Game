@@ -5,13 +5,15 @@ import 'package:grandmaster_chess/core/theme/app_colors.dart';
 
 class ReportActionButtons extends StatelessWidget {
   final bool hasMistakes;
+  final String? rematchLabel;
   final VoidCallback onPrimaryTap;
-  final VoidCallback onRematch;
+  final VoidCallback? onRematch;
   final VoidCallback onHome;
 
   const ReportActionButtons({
     super.key,
     required this.hasMistakes,
+    this.rematchLabel,
     required this.onPrimaryTap,
     required this.onRematch,
     required this.onHome,
@@ -46,7 +48,10 @@ class ReportActionButtons extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: _SecondaryButton(label: 'play_again'.tr(), onTap: onRematch),
+                child: _SecondaryButton(
+                  label: rematchLabel ?? 'play_again'.tr(),
+                  onTap: onRematch,
+                ),
               ),
               SizedBox(width: 8.w),
               Expanded(
@@ -62,7 +67,7 @@ class ReportActionButtons extends StatelessWidget {
 
 class _SecondaryButton extends StatelessWidget {
   final String label;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
 
   const _SecondaryButton({required this.label, required this.onTap});
 
